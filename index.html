@@ -502,7 +502,7 @@ html.look-new body { font-family: var(--font-ui); }
 .cnt-div .sn { order: 2; font-weight: 600; }
 /* Field login (Jonathan 2026-10-30): the PM and super look, measure and print; the estimate is locked */
 .role-field #eraseBtn { display: none !important; }
-.role-field :is(#uploadBtn, #bgLoad, #newJobBtn, #coBtn, #clearBtn, #replBtn, #lblBtn, #symBtn, #pnlBtn, #schedBtn, #impBtn, #addCountBtn, #addWireBtn, #guideBtn, #guideBar, #addDitchBtn,
+.role-field :is(#uploadBtn, #bgLoad, #newJobBtn, #coBtn, #clearBtn, #replBtn, #copyBtn, #copyDelBtn, #lblBtn, #symBtn, #pnlBtn, #schedBtn, #impBtn, #addCountBtn, #addWireBtn, #guideBtn, #guideBar, #addDitchBtn,
   #scaleBtn, #hlYBtn, #hlRBtn, #roomBtn, #fileBtn, #histUndo, #histRedo, #tsDbo, #tsRomex, #tsAllBox,
   #jobForm, #teamWhoBox, #jobsOpenFile, #labelForm, .cnt-edit, .psec[data-fold="toolbox"], .tool-sub, .feed-edit) { display: none !important; }
 .review-bar { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 60; max-width: min(760px, calc(100vw - 24px)); display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
@@ -1319,6 +1319,8 @@ tr.ld-pedit > td { background: var(--panel, rgba(0,0,0,.03)); padding: 6px 10px 
           <button class="btn tool" id="officeMkBtn" type="button" hidden title="Show the office mark-ups faded, or hide them. Nothing changes in the estimate.">Office mark-ups: faded</button>
           <button class="btn tool primary" id="markupsBtn" type="button" hidden title="The drawings are marked up: save the field marks, copy a link that opens straight to them, and send it to the COO for approval in the leadership app">Mark-ups done: send to COO</button>
           <button class="btn tool" id="replBtn" type="button" title="Addendum: swap this sheet for a revised drawing and keep your markups">Replace sheet</button>
+          <button class="btn tool" id="copyBtn" type="button" title="Make a second copy of this sheet with all its counts, runs, scale and typical rooms. It goes right after this sheet.">Copy sheet</button>
+          <button class="btn tool" id="copyDelBtn" type="button" hidden title="This sheet is a copy: take it out of the job. The sheet it was copied from stays.">Delete this copy</button>
           <button class="btn tool" id="replOld" type="button" aria-pressed="false" title="Flip between the old and new drawing" hidden>Show old</button>
           <button class="btn tool" id="replAlign" type="button" aria-pressed="false" title="Click 2 spots on the old drawing and the same 2 on the new one, and your markups move to match" hidden>Line up</button>
           <p class="tool-sub">Let the app read it</p>
@@ -2191,7 +2193,7 @@ function db() {
 async function store(fn, name = "pages") {
   try { const d = await db(); const tx = d.transaction(name, "readwrite"); fn(tx.objectStore(name)); await new Promise(r => { tx.oncomplete = tx.onerror = tx.onabort = r; }); } catch (e) {}
 }
-const meta = p => ({ fileId: p.fileId || null, name: p.name, zoom: p.zoom, pxPerInch: p.pxPerInch || null, ftPerPx: p.ftPerPx || null, scaleLabel: p.scaleLabel || "", runs: p.runs, devices: p.devices, hl: p.hl || [], pins: p.pins || [], rooms: p.rooms || [], add: p.add || "", prevAdd: p.prevAdd || "", cloud: p.cloud || null });
+const meta = p => ({ fileId: p.fileId || null, name: p.name, zoom: p.zoom, pxPerInch: p.pxPerInch || null, ftPerPx: p.ftPerPx || null, scaleLabel: p.scaleLabel || "", runs: p.runs, devices: p.devices, hl: p.hl || [], pins: p.pins || [], rooms: p.rooms || [], add: p.add || "", prevAdd: p.prevAdd || "", cloud: p.cloud || null, copyOf: p.copyOf || null });
 // vec = that sheet's own one-page PDF, so zooming in draws it sharp (v136)
 const savePage = (p, i) => p.example ? null : (scheduleSync(), store(s => s.put({ id: p.id, jobId: job.id, order: i, blob: p.blob, thumb: p.thumb || null, words: p.words || null, prevBlob: p.prevBlob || null, vec: p.vec || null, ...meta(p) })));
 const saveMeta = (p, quiet) => p.example ? null : (quiet || scheduleSync(), store(s => { const g = s.get(p.id); g.onsuccess = () => g.result && s.put({ ...g.result, ...meta(p) }); }));
@@ -2209,7 +2211,7 @@ async function loadSaved(jobId) {
   try {
     const all = await pagesOf(jobId);
     return all.sort((a, b) => a.order - b.order).map(r => ({ id: r.id, name: r.name || "", zoom: r.zoom || "FULL", blob: r.blob, url: URL.createObjectURL(r.blob), thumb: r.thumb || null, thumbUrl: r.thumb ? URL.createObjectURL(r.thumb) : null,
-      pxPerInch: r.pxPerInch || null, ftPerPx: r.ftPerPx || null, scaleLabel: r.scaleLabel || "", runs: r.runs || [], devices: r.devices || [], hl: r.hl || [], pins: r.pins || [], rooms: r.rooms || [], fileId: r.fileId || null, words: r.words || null, add: r.add || "", prevAdd: r.prevAdd || "", prevBlob: r.prevBlob || null, vec: r.vec || null, cloud: r.cloud || null }))
+      pxPerInch: r.pxPerInch || null, ftPerPx: r.ftPerPx || null, scaleLabel: r.scaleLabel || "", runs: r.runs || [], devices: r.devices || [], hl: r.hl || [], pins: r.pins || [], rooms: r.rooms || [], fileId: r.fileId || null, words: r.words || null, add: r.add || "", prevAdd: r.prevAdd || "", prevBlob: r.prevBlob || null, vec: r.vec || null, cloud: r.cloud || null, copyOf: r.copyOf || null }))
       .map((p, i, all) => ({ ...p, zoom: all[0].zoom === "FREE" ? "FULL" : all[0].zoom })); // every sheet shares one zoom
   } catch (e) { return []; }
 }
@@ -2567,6 +2569,8 @@ function renderSheet() {
   if (img.getAttribute("src") !== want) img.src = want;
   img.classList.toggle("repl-old", want !== p.url);
   $("replBtn").disabled = !has || !!cmp || !!p.example;
+  $("copyBtn").disabled = !has || !!cmp || !!p.example || fieldMode || !can("edit");
+  $("copyDelBtn").hidden = !(has && p.copyOf) || fieldMode || !can("edit"); $("copyDelBtn").disabled = !!cmp;
   $("replOld").hidden = $("replAlign").hidden = !p.prevBlob;
   $("replOld").setAttribute("aria-pressed", want !== p.url); $("replOld").textContent = want !== p.url ? `Showing old (${p.prevAdd || "original"})` : "Show old";
   paintCmp();
@@ -5835,6 +5839,45 @@ $("coChipBase").onclick = () => { coSet(null); toast("Back to the base bid."); }
 // the count sheet, material list, bid and proposal say which change order they are
 { const inner = renderTakeoff; renderTakeoff = function () { const r = inner.apply(this, arguments); const c = coCur(); if (c && !/^Change order/.test($("tsTitle").textContent)) $("tsTitle").textContent = `${coLabel(c)} · ${$("tsTitle").textContent}`; return r; }; }
 
+/* ---------- Copy sheet (Jonathan 2026-12-01): the PM copies one drawing sheet and the copy keeps its counts ----------
+   Counts (placed symbols), runs, scale and typical rooms come along with new ids, so marking one installed in the field
+   doesn't mark the other. Highlights, pins and field marks stay on the original only. The copy goes right after it,
+   uses the same picture (online too, nothing uploads again), and can be deleted with "Delete this copy". */
+// sheet order lives in each saved sheet; after putting one in the middle, every sheet gets its new spot
+const saveOrder = () => store(s => pages.forEach((pg, i) => { if (pg.example) return; const g = s.get(pg.id); g.onsuccess = () => g.result && g.result.order !== i && s.put({ ...g.result, order: i }); }));
+$("copyBtn").onclick = () => {
+  const p = pages[current]; if (!p || p.example || cmp) return;
+  if (fieldMode || !can("edit")) return toast("Only the office can copy sheets.");
+  if (loading) return toast("Still adding plans. Wait for those to finish, then copy the sheet.");
+  if (pages.length >= MAX_PAGES) return toast(`This job already has ${MAX_PAGES} sheets, the limit.`);
+  commitName();
+  const cl = o => JSON.parse(JSON.stringify(o || [])), at = current + 1;
+  const runs = cl(p.runs).map(r => ({ ...r, id: uid() }));
+  const devices = cl(p.devices).map(v => v.id ? { ...v, id: uid() } : v);
+  const rooms = cl(p.rooms).map(m => m.id ? { ...m, id: uid() } : m);
+  const base = (p.name || "").trim() || "Sheet " + (current + 1);
+  let name = base + " copy", k = 2; while (pages.some(x => x.name === name)) name = `${base} copy ${k++}`;
+  const c = { id: uid(), name, zoom: p.zoom, view: p.view ? { ...p.view } : null, blob: p.blob, url: p.blob ? URL.createObjectURL(p.blob) : p.url,
+    thumb: p.thumb || null, thumbUrl: p.thumb ? URL.createObjectURL(p.thumb) : null, pxPerInch: p.pxPerInch || null, ftPerPx: p.ftPerPx || null, scaleLabel: p.scaleLabel || "",
+    runs, devices, hl: [], pins: [], rooms, fileId: null, words: p.words || null, add: p.add || "", prevAdd: "", prevBlob: null, vec: p.vec || null,
+    cloud: p.cloud ? { ...p.cloud } : null, copyOf: p.id };
+  delete c.cloud?.prev;
+  pages.splice(at, 0, c);
+  savePage(c, at); saveOrder(); touchJob();
+  go(at);
+  const n = devices.length, r = runs.length;
+  toast(`Copied to “${name}” with ${n} count${n === 1 ? "" : "s"}${r ? ` and ${r} run${r === 1 ? "" : "s"}` : ""}. Rename it in the sheet name box.`);
+};
+$("copyDelBtn").onclick = () => {
+  const p = pages[current]; if (!p || !p.copyOf || fieldMode || !can("edit")) return;
+  if (!confirm(`Delete “${sheetName(p, current)}”? It's a copy, so the sheet it came from stays. Its counts and runs go with it.`)) return;
+  const i = current; pages.splice(i, 1);
+  if (tabs.includes(p.id)) closeTab(p.id);
+  store(s => s.delete(p.id)); saveOrder(); touchJob(); scheduleSync();
+  current = Math.max(0, i - 1); $("nameInput").value = pages[current] ? pages[current].name : ""; // so go() doesn't put the copy's name on this sheet
+  go(current); toast("Copy deleted.");
+};
+
 /* ---------- Addendum: replace a sheet, keep the markups ---------- */
 let replFile = null, replPdf = null;
 const prevUrl = p => p.prevUrl || (p.prevUrl = URL.createObjectURL(p.prevBlob));
@@ -8701,7 +8744,7 @@ const QS_TABS = [["order", "Order", "supplier order approve field"], ["hours", "
   ["prop", "Proposal", "quote send customer price"], ["rate", "Labor rates", "hours table"], ["asm", "Parts lists", "assemblies boxes rings"], ["ug", "Underground sub", "trench ditch"], ["notes", "Notes list", "highlights"]];
 const QS_BTNS = [["uploadBtn", "pdf plans add sheets"], ["fileBtn", "save open file email drive"], ["newJobBtn", "start"], ["jobBtn", "jobs open switch"], ["notesBtn", "highlights"], ["coBtn", "co extra"], ["trkBtn", "tracker won lost"],
   ["cmpBtn", "compare"], ["rsBtn", "second screen monitor"], ["tabPin", "pin tab"], ["measureBtn", "distance ruler"], ["runBtn", "conduit wire footage draw"], ["scaleBtn", "scale"], ["eraseBtn", "delete remove"], ["pinBtn", "pin point dot location label spot"], ["instBtn", "installed install done complete green crew lead progress"], ["instFindBtn", "installed left remaining progress count done"], ["pinFindBtn", "find pins marked field list"],
-  ["hlYBtn", "highlight"], ["hlRBtn", "highlight supplier"], ["roomBtn", "typical repeat"], ["replBtn", "addendum revision revised"], ["lblBtn", "name sheets title block"], ["symBtn", "auto count symbols"],
+  ["hlYBtn", "highlight"], ["hlRBtn", "highlight supplier"], ["roomBtn", "typical repeat"], ["replBtn", "addendum revision revised"], ["copyBtn", "copy duplicate page sheet"], ["lblBtn", "name sheets title block"], ["symBtn", "auto count symbols"],
   ["pnlBtn", "breakers panel schedule"], ["schedBtn", "fixture schedule lights"], ["impBtn", "import excel csv other app"], ["addCountBtn", "new count fixture type"], ["addWireBtn", "new conduit wire type"]];
 const QS_ICO = { count: '<svg viewBox="-10 -10 20 20"><circle r="6" fill="currentColor"/></svg>', new: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3v10M3 8h10"/></svg>',
   run: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 13V7h6V3h6"/></svg>', tool: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2.5a3 3 0 0 0-3.6 3.9L2 10.8 4.2 13l4.4-4.4A3 3 0 0 0 12.5 5l-2 .5-.5-2z"/></svg>',
