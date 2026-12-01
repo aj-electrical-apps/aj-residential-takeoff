@@ -20,7 +20,7 @@ function needs(path, method) {
   if (path === "/api/leader" && write) return ["leader", "admin"];
   if (/^\/api\/(team-upload|share-upload)/.test(path) || (path === "/api/jobs" && write)) return ["edit"];
   if (path === "/api/settings" && write) return ["lists", "admin"];
-  if (/^\/api\/field/.test(path) && write) return ["marks", "order", "scale", "edit"];
+  if (/^\/api\/field/.test(path) && write) return ["marks", "order", "scale", "edit", "checkoff"];
   return null;
 }
 const fieldBlocked = (path, method) => FIELD_BLOCKED.some(r => r.test(path)) || (["/api/jobs", "/api/settings"].includes(path) && method !== "GET");
