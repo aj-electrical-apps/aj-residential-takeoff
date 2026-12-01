@@ -291,6 +291,42 @@ html.look-new body { font-family: var(--font-ui); }
 .role-field .mk-office > :not(.mk-dev):not(.mk-tag):not(.mk-run):not(.mk-dot):not(.mk-circ) { opacity: .3; }
 .role-field.office-off .mk-office { display: none; }
 .role-field .mk-ghost { opacity: .95; }
+/* Directions (v33): how to use the app, step by step */
+.modal-card.dir-card { width: min(940px, 100%); grid-template-rows: auto auto minmax(0, 1fr) auto; height: min(760px, 100%); }
+.dir-who { display: flex; flex-wrap: wrap; gap: 6px; }
+.dir-who button { border: 1px solid var(--line); background: var(--bg); color: inherit; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+.dir-who button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg, #fff); font-weight: 600; }
+.dir-main { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 14px; min-height: 0; }
+.dir-nav { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; min-height: 0; padding-right: 2px; }
+.dir-nav button { text-align: left; border: 1px solid transparent; background: none; color: inherit; border-radius: 8px; padding: 9px 10px; font: inherit; font-size: 15px; cursor: pointer; line-height: 1.25; }
+.dir-nav button:hover { background: var(--bg); }
+.dir-nav button[aria-current="true"] { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
+.dir-soon { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.dir-body { overflow-y: auto; min-height: 0; border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; background: var(--bg); font-size: 16px; line-height: 1.5; }
+.dir-body h3 { margin: 0 0 2px; font-size: 20px; }
+.dir-for { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+.dir-body ol { margin: 0; padding-left: 26px; display: grid; gap: 10px; }
+.dir-body li::marker { font-weight: 700; color: var(--accent); }
+.dir-soon-note { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; background: var(--warn-soft, #fff4e0); border: 1px solid var(--warn, #e8590c); font-size: 14px; }
+.dir-tip { margin: 14px 0 0; color: var(--muted); font-size: 13px; }
+.dir-show { border: 1px solid var(--accent); background: var(--accent-soft); font-weight: 700; border-radius: 6px; padding: 0 5px; cursor: pointer; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.dir-show:hover, .dir-show:focus-visible { background: var(--accent); color: var(--accent-fg, #fff); outline: none; }
+.dir-foot { display: flex; gap: 8px; align-items: center; }
+.dir-foot .spacer { flex: 1; }
+#dirBack { display: none; }
+#dirModal { z-index: 40; }
+.dir-flash { animation: dirFlash 1s ease-in-out 4; outline: 3px solid #f08c00 !important; outline-offset: 2px; position: relative; z-index: 30; }
+@keyframes dirFlash { 50% { outline-color: transparent; box-shadow: 0 0 0 6px rgba(240, 140, 0, .45); } }
+@media (max-width: 760px) {
+  .modal-card.dir-card { height: 100%; }
+  .dir-main { grid-template-columns: minmax(0, 1fr); }
+  .dir-card.reading .dir-nav, .dir-card:not(.reading) .dir-body, .dir-card:not(.reading) #dirPrev, .dir-card:not(.reading) #dirNext { display: none; }
+  .dir-card.reading #dirBack { display: inline-flex; }
+  .dir-card.reading .dir-who { display: none; }
+  .modal-card.dir-card.reading { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .dir-nav button { border-color: var(--line); background: var(--bg); padding: 12px; }
+}
+@media print { #dirModal { display: none !important; } }
 .adm-pos .adm-perms { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 6px; }
 .adm-perm { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; font-size: 14px; }
 .adm-perm input { margin-top: 3px; width: 18px; height: 18px; flex: none; }
@@ -1137,12 +1173,13 @@ tr.ld-pedit > td { background: var(--panel, rgba(0,0,0,.03)); padding: 6px 10px 
 
 <div class="app">
   <header class="toolbar" role="toolbar" aria-label="Main toolbar">
-    <div class="brand"><svg class="brand-logo" viewBox="0 0 680 540" aria-hidden="true"><path fill="#3a62c8" d="M210,18 L300,18 L365,152 L243,152 L184,312 L150,328 L222,328 L140,526 L22,526 Z"/><path fill="#1c2233" d="M372,162 L514,524 L456,524 L426,442 L212,442 L347,265 L293,265 Z"/><path fill="#3a62c8" d="M545,40 L640,40 L640,410 C640,480 590,525 520,525 L514,525 L490,462 C527,458 545,440 545,400 Z"/></svg>AJ Residential <small>Takeoff · v35<span id="brandPos"></span></small></div>
+    <div class="brand"><svg class="brand-logo" viewBox="0 0 680 540" aria-hidden="true"><path fill="#3a62c8" d="M210,18 L300,18 L365,152 L243,152 L184,312 L150,328 L222,328 L140,526 L22,526 Z"/><path fill="#1c2233" d="M372,162 L514,524 L456,524 L426,442 L212,442 L347,265 L293,265 Z"/><path fill="#3a62c8" d="M545,40 L640,40 L640,410 C640,480 590,525 520,525 L514,525 L490,462 C527,458 545,440 545,400 Z"/></svg>AJ Residential <small>Takeoff · v36<span id="brandPos"></span></small></div>
     <button class="btn sm look-btn" id="lookBtn" type="button" title="Switch between the new look and the classic look. Nothing else changes.">Classic look</button>
     <button class="btn sm look-btn" id="meBtn" type="button" hidden title="Who is signed in, sign out, and the Admin page">Admin</button>
     <button class="btn sm look-btn" id="leadBtn" type="button" hidden title="Leadership: job schedule and the master parts sheet">Leadership</button>
     <span class="va-box no-print" id="vaBox" hidden></span>
     <button class="btn sm look-btn" id="msgBtn" type="button" hidden title="Parts of the drawings people sent you, and your answers">Messages</button>
+    <button class="btn sm look-btn" id="dirBtn" type="button" title="Directions: how to use the app, step by step">❓ Directions</button>
     <div class="ref-dock" id="refDock" aria-label="Reference sheets"></div>
     <button class="btn jobbtn" id="jobBtn" type="button" title="Open, start or edit jobs"><span class="jl">Job</span><span class="jn" id="jobName">Example job</span></button>
 
@@ -1396,6 +1433,7 @@ tr.ld-pedit > td { background: var(--panel, rgba(0,0,0,.03)); padding: 6px 10px 
     <button class="btn sm" id="phSheet" type="button" aria-expanded="false" title="Show all sheets">Sheet –</button>
     <button class="btn sm" id="phNext" type="button" aria-label="Next sheet">›</button>
     <button class="btn sm primary" id="phTools" type="button" aria-expanded="false">Tools</button>
+    <button class="btn sm" id="phHelp" type="button" aria-label="Directions" title="Directions: how to use the app">?</button>
   </nav>
 
   <form class="labelbar" id="labelForm" autocomplete="off">
@@ -2134,6 +2172,18 @@ tr.ld-pedit > td { background: var(--panel, rgba(0,0,0,.03)); padding: 6px 10px 
       <button class="btn primary" type="submit" id="wireSave">Save and draw</button>
     </div>
   </form>
+</div>
+
+<div class="modal" id="dirModal" hidden role="dialog" aria-modal="true" aria-labelledby="dirTitle">
+  <div class="modal-card dir-card" id="dirCard">
+    <h2 id="dirTitle">Directions</h2>
+    <div class="dir-who" id="dirWho" role="group" aria-label="Show directions for"></div>
+    <div class="dir-main">
+      <nav class="dir-nav" id="dirNav" aria-label="Topics"></nav>
+      <section class="dir-body" id="dirBody" aria-live="polite"></section>
+    </div>
+    <div class="dir-foot"><button class="btn" type="button" id="dirBack">‹ All topics</button><button class="btn" type="button" id="dirPrev">‹ Back</button><button class="btn" type="button" id="dirNext">Next ›</button><span class="spacer"></span><button class="btn primary" type="button" id="dirClose">Close</button></div>
+  </div>
 </div>
 
 <div class="modal" id="scaleModal" hidden role="dialog" aria-modal="true" aria-labelledby="scaleTitle">
@@ -12515,5 +12565,218 @@ function crewDraw() {
   });
 }
 $("leadGuyAdd").onclick = () => { leadGuys.push({ id: guyId(), name: "New guy", note: "" }); crewDraw(); const all = $("leadGuys").querySelectorAll(".g-nm"); const inp = all[all.length - 1]; if (inp) { inp.focus(); inp.select(); } guysSave(); };
+/* ---------- Directions (Jonathan 2026-12-01: "a direction tab that shows how to use the app") ----------
+   Plain step-by-step help for PMs, foremen and the crew. Each topic says who it's for, and the filter at the top starts
+   on the person's own part (field sign-ins see the field topics first). In a step, {Button name|elementId} is the real
+   button: tapping it closes Directions and flashes that button on the screen. A topic with `needs` is a feature that is
+   still being tested; until its button is in the app the topic shows "Coming soon". */
+const DIR_WHO = [["all", "Everything"], ["office", "Office & PM"], ["field", "Foreman & crew"], ["admin", "Admin"]];
+const DIR_TOPICS = [
+  { t: "Getting around", who: ["office", "field", "admin"], s: [
+    "Open the app's link and sign in with your name and password, then tap <b>Sign in</b>. The office gives you your password. If you forget it, ask your PM or an admin for a new one.",
+    "The buttons across the top are the main menu. On a phone they are under {☰ Menu|phMenu} at the bottom of the screen.",
+    "The drawing is in the middle. The tools, counts and wire are on the right side. On a phone, tap {Tools|phTools} at the bottom to see them, and tap the drawing to put them away.",
+    "To go to another sheet, use the arrows next to the sheet number, or tap {All sheets|railBtn} to see them all. On a phone, tap the sheet name at the bottom.",
+    "To zoom, pinch with two fingers, or roll the mouse wheel. {Full sheet|fullBtn} shows the whole sheet again.",
+    "Tap any symbol on the drawing to see its full name.",
+    "Made a mistake? Tap {Undo|histUndo}.",
+    "Everything saves online by itself a few seconds after each change. The box at the top right says when it's saved. Tap {↻ Refresh|driveStatus} to get everyone's newest changes right now.",
+    "When a bar at the bottom says a new version is ready, tap <b>Update now</b>.",
+  ] },
+  { t: "Open or start a job", who: ["office", "field"], s: [
+    "Tap the {Job|jobBtn} button at the top (on a phone, tap ☰ Menu first). Every job is listed.",
+    "Type in the search box to find a job by name, GC or address, then tap the job to open it.",
+    "To start a new job (office only), tap {New job|newJobBtn}. Type the job name, the customer or GC, the bid date and the address, then tap <b>Start job</b>.",
+    "No internet at the job? Before you go, open the job list and tap <b>Save offline</b> next to the job. It then opens without internet, and your changes save when you are back online.",
+  ] },
+  { t: "Put the plans in and name the sheets", who: ["office"], s: [
+    "Open the job, then tap {Upload plans|uploadBtn}. Pick the PDF of the plans (up to 200 pages).",
+    "Each page becomes a sheet. Type its name in the <b>Sheet name</b> box at the bottom, like E-1 First Floor, and press <b>Enter</b> to go to the next one.",
+    "Faster: tap {Auto-name sheets|lblBtn}, then drag a box around the sheet number in the title block. Every sheet gets named from that spot. Check the list and tap <b>Name sheets</b>.",
+    "To keep a sheet one tap away, go to it and tap {+ Pin this sheet|tabPin}.",
+    "Got an addendum? Go to the old sheet, tap {Replace sheet|replBtn} and pick the new drawing. Your symbols and runs stay.",
+  ] },
+  { t: "Copy a sheet", who: ["office"], needs: "copyBtn", s: [
+    "Go to the sheet you want to copy.",
+    "Open the tools on the right and tap {Copy sheet|copyBtn} (in the Mark up part).",
+    "The copy shows up right after the sheet, named the same with the word copy at the end. It has every symbol, run and the scale.",
+    "Rename it in the <b>Sheet name</b> box at the bottom.",
+    "Made one by mistake? Go to the copy and tap <b>Delete this copy</b>. The original stays.",
+  ] },
+  { t: "Set the scale", who: ["office", "field"], s: [
+    "Every sheet needs a scale before wire and runs can be measured. Do this first on each sheet.",
+    "Tap {Set scale|scaleBtn}.",
+    "Pick the scale written in the title block, like 1/4\" = 1'-0\".",
+    "Or tap <b>Pick two points on the sheet</b>, tap both ends of a dimension you know, and type its length.",
+    "Check <b>Also use this scale on every sheet that doesn't have one yet</b> if all the sheets are the same scale. Then tap <b>Save scale</b>.",
+    "Check it: tap {Measure|measureBtn}, then tap both ends of a wall you know. The length shows on the sheet.",
+  ] },
+  { t: "Place lights, receptacles and other symbols", who: ["office"], s: [
+    "New to it? Tap {▶ Start new estimate|guideBtn}. It walks you through the plans one category at a time, service first, so nothing gets missed.",
+    "Or do it yourself: open the {Toolbox|toolbox} on the right. Tap a category, like Receptacles, to open it.",
+    "Tap the item, like Duplex receptacle. It turns blue.",
+    "Tap the drawing everywhere one goes. Each tap places one symbol, and the number next to the item goes up.",
+    "Tap <b>Done</b> at the top of the drawing when you are finished with that item.",
+    "To remove a symbol, press and hold it (or right-click it) and tap <b>Delete</b>. Or tap {Erase|eraseBtn} and tap the symbol.",
+    "Lots of the same symbol? Tap the item under Counts, then tap {Find symbol|symBtn} and drag a box around one of them. The app circles every match on the sheet. Check them, then tap <b>Add dots</b>.",
+    "A room that repeats, like a hotel or apartment unit? Mark up one, tap {Typical room|roomBtn}, drag a box around it and type how many of that room there are.",
+  ] },
+  { t: "Draw wire runs and circuits", who: ["office"], s: [
+    "Set the scale on the sheet first.",
+    "In the {Toolbox|toolbox}, open <b>Wire</b> and tap the wire, like 12/2 Romex. That starts the next circuit number.",
+    "Tap the drawing at the start of the run, then tap at each turn, from device to device.",
+    "To finish the run, double-tap the last spot, press <b>Enter</b>, or tap <b>Finish run</b>.",
+    "To add more to a circuit you already started, tap that circuit under {Conduit & wire|wireList} and draw again.",
+    "To put a different wire on the same circuit, type the circuit number in the <b>Circuit #</b> box above the wires first. Leave it blank for the next new number.",
+    "Conduit or an underground run: tap {+ Add run|addWireBtn}, pick the conduit, the wire in it and how deep it goes, then draw it the same way. A ditch with nothing in it is {+ Ditch only|addDitchBtn}.",
+    "The footage of each run shows in the list on the right.",
+  ] },
+  { t: "Panels and service", who: ["office"], s: [
+    "In the {Toolbox|toolbox}, open <b>Panels & service</b>.",
+    "Tap the service or panel, then tap the drawing where it goes.",
+    "Sub panels are placed the same way.",
+    "Plans with a panel schedule drawn on them: tap {Read panel|pnlBtn}, pick the panel size, and box the panel name and the TRIP and POLES columns. The breakers get counted for you.",
+  ] },
+  { t: "Pick the service size (PM)", who: ["office"], needs: "svcSel", s: [
+    "The PM picks the service size. Others see it but can't change it.",
+    "Open the {Toolbox|toolbox} and open <b>Panels & service</b>.",
+    "In {Service size|svcSel} at the top, pick 200A underground, 200A overhead, 400A or 600A.",
+    "Under it is what has to be placed: the <b>Meter / service</b> and the <b>Main panel(s)</b>, with how many are placed of how many are needed.",
+    "Tap each one and tap the drawing where it goes. The count turns green when there are enough.",
+  ] },
+  { t: "Make the panel schedule", who: ["office"], s: [
+    "Draw the circuits first (see Draw wire runs and circuits).",
+    "Tap {Panel schedule|psBtn} at the top.",
+    "Every circuit you drew is listed in order. Type a description for each one, like Kitchen counter, or pick one from the ▾ list.",
+    "Check the breaker size and the poles. The app guesses them from the wire size.",
+    "Fill in the panel name, the main breaker and the number of spaces at the top.",
+    "A breaker that isn't on the plan, like a spare? Tap <b>+ Add a line</b>.",
+    "Tap <b>Print or save PDF</b>. It prints on one page to post in the panel door.",
+  ] },
+  { t: "Count sheet, price and proposal", who: ["office"], s: [
+    "Tap {Count sheet|takeoffBtn} at the top. The tabs across the top are the different sheets.",
+    "<b>Residential price</b> is the price of the job from the AJ price list.",
+    "<b>Count sheet</b> is every item and every foot of wire. <b>Supplier sheet</b> is the material list to send to the supply house. <b>Underground sub</b> is the underground work to send for pricing.",
+    "{Price & bid|bidBtn} at the top goes straight to the <b>Bid sheet</b>, with labor hours and the price. <b>Proposal</b> is one tab over.",
+    "Use <b>Copy</b>, <b>Email</b> or <b>Print or save PDF</b> at the bottom to send any of them.",
+    "Tap <b>Done</b> to go back to the drawing.",
+  ] },
+  { t: "Change orders", who: ["office"], s: [
+    "Tap {Change orders|coBtn} at the top, then <b>+ New change order</b>. Type its name.",
+    "Tap <b>Work on it</b> on that change order. Now everything you place or draw is part of the change order. It shows in orange with the CO number. The base bid doesn't change.",
+    "Place the symbols and draw the runs for the extra work.",
+    "Tap {Count sheet|takeoffBtn} to see the change order's own count, bid and proposal.",
+    "Tap <b>Base bid</b> at the top when you are done, to go back to the base bid.",
+  ] },
+  { t: "Field changes: charge or no charge (PM)", who: ["office"], s: [
+    "When the field moves or adds something, it shows MOVED or ADDED on the drawing.",
+    "Tap {Change orders|coBtn}, then <b>Field changes</b>. Everything the field moved or added is listed.",
+    "Pick <b>Charge</b> or <b>No charge</b> for each one. Add a markup % or a flat $ if you want.",
+    "Things the customer didn't want are listed under <b>Not wanted</b>. You can delete them there.",
+    "Tap <b>Change order proposal (PDF)</b> to make the proposal for the customer.",
+  ] },
+  { t: "Mark what's installed", who: ["field"], s: [
+    "Open the job and go to the sheet you are working on.",
+    "Tap {✓ Mark installed|instBtn} in the tools.",
+    "Tap each light, receptacle or run once it's in. It turns green.",
+    "Tapped the wrong one? Tap it again to undo.",
+    "Tap <b>Done</b> at the top of the drawing when finished.",
+    "To see how much is left on the whole job, tap {Installed|instFindBtn}.",
+    "You can also press and hold any symbol and tap <b>✓ Mark installed</b>.",
+  ] },
+  { t: "Something moved, added or not wanted", who: ["field"], s: [
+    "Your marks never change the office's estimate. They show on everyone's screen and go to the PM on the field change order.",
+    "<b>It moved:</b> press and hold the symbol (or right-click it) until the menu opens. Tap <b>Move it</b>, then tap where it really goes. It shows MOVED.",
+    "<b>Something was added:</b> under <b>Counts</b> on the right, tap the item, then tap the drawing where it went. It shows ADDED. To add a run, tap the run type under Conduit & wire and draw it.",
+    "<b>The customer doesn't want it:</b> press and hold the symbol and tap <b>✗ Not wanted (customer)</b>. It gets crossed out. Do the same again to put it back.",
+    "Too busy to see your own marks? {Office mark-ups: faded|officeMkBtn} fades or hides what the office drew.",
+  ] },
+  { t: "Inspection check-off sheet (foreman)", who: ["field", "office"], needs: "chkBtn", s: [
+    "Open the job and tap {Check-off|chkBtn} at the top.",
+    "Tap <b>+ New check-off sheet</b>.",
+    "Pick the inspection you are calling for: <b>RI</b>, <b>SR</b> or <b>Final</b>.",
+    "Go down the list and tap each item as you check it. It saves who checked it and when.",
+    "For parts like a sub panel or a barn, tap <b>On this job</b> or <b>Not on this job</b>.",
+    "Type your name in <b>Tech/Lead</b> at the top.",
+    "When every item is checked, sign in the box with your finger, then tap <b>Sign and send to the office</b>. The sheet locks.",
+    "Tap <b>Print or save PDF</b> for a copy. Only a PM or admin can unlock a signed sheet.",
+  ] },
+  { t: "Pins, notes and questions", who: ["office", "field"], s: [
+    "<b>Pin a spot:</b> tap {📍 Drop pin|pinBtn}, tap the drawing and type what it is, like Stub up here. {Find pins|pinFindBtn} lists every pin. The field turns a pin green once it's laid out.",
+    "<b>Ask about part of a drawing:</b> tap {Highlight & send|sendBtn}, drag a box around it, pick who gets it, type your question and tap <b>Send</b>.",
+    "<b>Ask with a photo:</b> tap {📷 Ask with a photo|askPhotoBtn}, take the picture, circle what you mean, pick who gets it and send.",
+    "Answers come back in {Messages|msgBtn}. Tap a message, type your answer and tap <b>Answer</b>. <b>Show on the drawing</b> takes you to the spot.",
+    "<b>Office notes:</b> {Yellow note|hlYBtn} or {Red note|hlRBtn}, then drag over a note on the plans. {Notes|notesBtn} lists them all.",
+  ] },
+  { t: "Leadership: schedule and price list", who: ["admin"], s: [
+    "Only people with Leadership turned on see the {Leadership|leadBtn} button.",
+    "<b>Schedule</b> tab: tap a job, tap <b>Load hours from the bid</b>, set the start date for each phase, and pick the guys on each phase. Bars with no guys show a red !.",
+    "<b>Crew list</b> tab: add every guy once, then pick them on the jobs.",
+    "<b>Master parts sheet</b> tab: the price list every estimate uses. Change the minutes, labor, material or price of an item. Jobs already bid keep their prices.",
+  ] },
+  { t: "Bid tracker", who: ["office"], s: [
+    "Tap {Bid tracker|trkBtn} at the top to see every job you bid.",
+    "Fill in where you placed and whether you won or lost.",
+  ] },
+  { t: "Admin: people and what they can do", who: ["admin"], s: [
+    "Tap {Admin|meBtn} at the top.",
+    "<b>People</b> tab: tap <b>+ Add a person</b>, type their name, pick their position and give them the password it makes. Tap <b>Edit</b> on a person to change their position or password.",
+    "<b>Positions</b> tab: check what each position can use, like Prices or Mark items installed. Changes reach people within 10 minutes.",
+    "<b>Changes to approve</b> tab: changes the office makes to parts lists and labor wait here for your OK.",
+    "To see the app exactly the way someone else sees it, pick them in <b>View as</b> at the top. Tap <b>Back to me</b> when done.",
+    "PMs: tap {Admin|meBtn} (your name), then <b>My crew</b> to give your foremen and electricians their sign-ins, or <b>Subcontractors</b> to give a sub a sign-in for only their jobs.",
+    "To sign out, tap {Admin|meBtn} (or your name), then <b>Sign out</b>.",
+  ] },
+];
+let dirWho = null, dirAt = 0;
+const dirNeedOk = tp => !tp.needs || !!document.getElementById(tp.needs) || (tp.needs === "svcSel" && typeof SVC_SIZES !== "undefined");
+const dirEsc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// {Name|id} -> a tappable button name; plain text in between is already written as safe HTML above
+const dirStep = s => s.replace(/\{([^|}]+)\|([\w-]+)\}/g, (m, n, id) => `<span role="button" tabindex="0" class="dir-show" data-show="${id}" title="Show me this button">${n}</span>`);
+function dirList() { return DIR_TOPICS.map((tp, i) => ({ tp, i })).filter(x => dirWho === "all" || x.tp.who.includes(dirWho)); }
+function dirDraw() {
+  $("dirWho").replaceChildren(...DIR_WHO.map(([k, n]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = n; b.setAttribute("aria-pressed", k === dirWho); b.onclick = () => { dirWho = k; lsSet("aj-dir-who", k); const L = dirList(); if (!L.some(x => x.i === dirAt) && L.length) dirAt = L[0].i; dirDraw(); }; return b; }));
+  const L = dirList();
+  $("dirNav").innerHTML = L.map(({ tp, i }) => `<button type="button" data-i="${i}" aria-current="${i === dirAt}">${dirEsc(tp.t)}${dirNeedOk(tp) ? "" : ' <small class="dir-soon">coming soon</small>'}</button>`).join("");
+  const tp = DIR_TOPICS[dirAt], soon = !dirNeedOk(tp), who = tp.who.map(k => (DIR_WHO.find(w => w[0] === k) || [])[1]).filter(Boolean).join(", ");
+  $("dirBody").innerHTML = `<h3>${dirEsc(tp.t)}</h3><p class="dir-for">For: ${dirEsc(who)}</p>`
+    + (soon ? '<p class="dir-soon-note">Coming soon. This part is still being tested and isn\'t in the app yet.</p>' : "")
+    + `<ol>${tp.s.map(s => `<li>${dirStep(s)}</li>`).join("")}</ol>`
+    + '<p class="dir-tip">Tip: tap a blue button name above and the app shows you where it is.</p>';
+  const k = L.findIndex(x => x.i === dirAt);
+  $("dirPrev").disabled = k <= 0; $("dirNext").disabled = k < 0 || k >= L.length - 1;
+}
+function dirOpen() {
+  if (!dirWho) dirWho = lsGet("aj-dir-who") || (fieldMode ? "field" : "office");
+  const L = dirList(); if (!L.some(x => x.i === dirAt) && L.length) dirAt = L[0].i;
+  $("dirCard").classList.remove("reading");
+  dirDraw(); $("dirModal").hidden = false;
+}
+function dirGo(i) { dirAt = i; dirDraw(); $("dirCard").classList.add("reading"); $("dirBody").scrollTop = 0; $("dirBody").scrollIntoView({ block: "start" }); }
+$("dirBtn").onclick = dirOpen;
+$("phHelp").onclick = () => { phPanel(null); dirOpen(); };
+$("dirClose").onclick = () => { $("dirModal").hidden = true; };
+$("dirModal").addEventListener("keydown", e => { if (e.key === "Escape") $("dirModal").hidden = true; });
+$("dirBody").onkeydown = e => { if ((e.key === "Enter" || e.key === " ") && e.target.closest("[data-show]")) { e.preventDefault(); e.target.click(); } };
+$("dirBack").onclick = () => $("dirCard").classList.remove("reading");
+$("dirNav").onclick = e => { const b = e.target.closest("[data-i]"); if (b) dirGo(+b.dataset.i); };
+$("dirPrev").onclick = () => { const L = dirList(), k = L.findIndex(x => x.i === dirAt); if (k > 0) dirGo(L[k - 1].i); };
+$("dirNext").onclick = () => { const L = dirList(), k = L.findIndex(x => x.i === dirAt); if (k >= 0 && k < L.length - 1) dirGo(L[k + 1].i); };
+// "show me": close Directions, open the part of the screen the button is in, and flash it
+$("dirBody").onclick = e => {
+  const b = e.target.closest("[data-show]"); if (!b) return;
+  const el = document.getElementById(b.dataset.show);
+  $("dirModal").hidden = true;
+  if (!el) { toast("That isn't in the app yet."); return; }
+  if (isPhone()) phPanel(el.closest(".runs") ? "tools" : el.closest(".toolbar") ? "menu" : el.closest(".rail") ? "sheets" : null);
+  const sec = el.closest(".psec.folded"); if (sec) { const h = sec.querySelector(":scope > h2, :scope > .sec-head > h2"); if (h) h.click(); }
+  const det = el.closest("details"); if (det) det.open = true;
+  requestAnimationFrame(() => {
+    if (!el.offsetParent && el.getClientRects().length === 0) { toast("That button isn't on your screen. Your sign-in may not have it. Ask the office if you need it."); return; }
+    el.scrollIntoView({ block: el.offsetHeight > innerHeight / 2 ? "start" : "center", inline: "nearest", behavior: "smooth" });
+    el.classList.remove("dir-flash"); void el.offsetWidth; el.classList.add("dir-flash");
+    setTimeout(() => el.classList.remove("dir-flash"), 4200);
+  });
+};
 </script>
 </body></html>
