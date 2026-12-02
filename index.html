@@ -291,6 +291,42 @@ html.look-new body { font-family: var(--font-ui); }
 .role-field .mk-office > :not(.mk-dev):not(.mk-tag):not(.mk-run):not(.mk-dot):not(.mk-circ) { opacity: .3; }
 .role-field.office-off .mk-office { display: none; }
 .role-field .mk-ghost { opacity: .95; }
+/* Directions (v33): how to use the app, step by step */
+.modal-card.dir-card { width: min(940px, 100%); grid-template-rows: auto auto minmax(0, 1fr) auto; height: min(760px, 100%); }
+.dir-who { display: flex; flex-wrap: wrap; gap: 6px; }
+.dir-who button { border: 1px solid var(--line); background: var(--bg); color: inherit; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+.dir-who button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg, #fff); font-weight: 600; }
+.dir-main { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 14px; min-height: 0; }
+.dir-nav { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; min-height: 0; padding-right: 2px; }
+.dir-nav button { text-align: left; border: 1px solid transparent; background: none; color: inherit; border-radius: 8px; padding: 9px 10px; font: inherit; font-size: 15px; cursor: pointer; line-height: 1.25; }
+.dir-nav button:hover { background: var(--bg); }
+.dir-nav button[aria-current="true"] { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
+.dir-soon { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.dir-body { overflow-y: auto; min-height: 0; border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; background: var(--bg); font-size: 16px; line-height: 1.5; }
+.dir-body h3 { margin: 0 0 2px; font-size: 20px; }
+.dir-for { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+.dir-body ol { margin: 0; padding-left: 26px; display: grid; gap: 10px; }
+.dir-body li::marker { font-weight: 700; color: var(--accent); }
+.dir-soon-note { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; background: var(--warn-soft, #fff4e0); border: 1px solid var(--warn, #e8590c); font-size: 14px; }
+.dir-tip { margin: 14px 0 0; color: var(--muted); font-size: 13px; }
+.dir-show { border: 1px solid var(--accent); background: var(--accent-soft); font-weight: 700; border-radius: 6px; padding: 0 5px; cursor: pointer; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.dir-show:hover, .dir-show:focus-visible { background: var(--accent); color: var(--accent-fg, #fff); outline: none; }
+.dir-foot { display: flex; gap: 8px; align-items: center; }
+.dir-foot .spacer { flex: 1; }
+#dirBack { display: none; }
+#dirModal { z-index: 40; }
+.dir-flash { animation: dirFlash 1s ease-in-out 4; outline: 3px solid #f08c00 !important; outline-offset: 2px; position: relative; z-index: 30; }
+@keyframes dirFlash { 50% { outline-color: transparent; box-shadow: 0 0 0 6px rgba(240, 140, 0, .45); } }
+@media (max-width: 760px) {
+  .modal-card.dir-card { height: 100%; }
+  .dir-main { grid-template-columns: minmax(0, 1fr); }
+  .dir-card.reading .dir-nav, .dir-card:not(.reading) .dir-body, .dir-card:not(.reading) #dirPrev, .dir-card:not(.reading) #dirNext { display: none; }
+  .dir-card.reading #dirBack { display: inline-flex; }
+  .dir-card.reading .dir-who { display: none; }
+  .modal-card.dir-card.reading { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .dir-nav button { border-color: var(--line); background: var(--bg); padding: 12px; }
+}
+@media print { #dirModal { display: none !important; } }
 .adm-pos .adm-perms { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 6px; }
 .adm-perm { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; font-size: 14px; }
 .adm-perm input { margin-top: 3px; width: 18px; height: 18px; flex: none; }
@@ -380,6 +416,14 @@ html.look-new body { font-family: var(--font-ui); }
 .wl-circ { display: flex; align-items: center; gap: 6px; margin: 4px 4px 2px; font-size: 12.5px; color: var(--muted); }
 .wl-circ input { width: 64px; padding: 4px 6px; font: inherit; color: var(--text, inherit); }
 .wl-circ small { font-size: 11px; }
+.svc-box { margin: 2px 4px 6px; padding: 6px 8px; border: 1px solid var(--line, #d0d5dd); border-radius: 8px; }
+.svc-pick { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; }
+.svc-pick select { flex: 1; min-width: 0; padding: 4px 6px; font: inherit; font-weight: 400; }
+#svcWho { display: block; font-size: 11px; color: var(--muted); margin: 3px 0 2px; }
+#svcList .dev { margin-top: 4px; }
+#svcList .dev .svc-ct { white-space: nowrap; font-weight: 700; color: #c92a2a; }
+#svcList .dev .svc-ct.done { color: #2b8a3e; }
+#svcList .dev .svc-ct.over { color: #e8590c; }
 .wl-sub { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 6px 4px 2px; }
 .wire-sel { width: 100%; height: 40px; margin: 0 0 2px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); font: inherit; font-weight: 600; }
 .wire-swatch.circ { height: 4px; border-top: 0; border-radius: 3px; box-shadow: 0 0 0 1.5px #212529; }
@@ -502,7 +546,7 @@ html.look-new body { font-family: var(--font-ui); }
 .cnt-div .sn { order: 2; font-weight: 600; }
 /* Field login (Jonathan 2026-10-30): the PM and super look, measure and print; the estimate is locked */
 .role-field #eraseBtn { display: none !important; }
-.role-field :is(#uploadBtn, #bgLoad, #newJobBtn, #coBtn, #clearBtn, #replBtn, #lblBtn, #symBtn, #pnlBtn, #schedBtn, #impBtn, #addCountBtn, #addWireBtn, #guideBtn, #guideBar, #addDitchBtn,
+.role-field :is(#uploadBtn, #bgLoad, #newJobBtn, #coBtn, #clearBtn, #replBtn, #copyBtn, #copyBlankBtn, #copyDelBtn, #lblBtn, #symBtn, #pnlBtn, #schedBtn, #impBtn, #addCountBtn, #addWireBtn, #guideBtn, #guideBar, #addDitchBtn,
   #scaleBtn, #hlYBtn, #hlRBtn, #roomBtn, #fileBtn, #histUndo, #histRedo, #tsDbo, #tsRomex, #tsAllBox,
   #jobForm, #teamWhoBox, #jobsOpenFile, #labelForm, .cnt-edit, .psec[data-fold="toolbox"], .tool-sub, .feed-edit) { display: none !important; }
 .review-bar { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 60; max-width: min(760px, calc(100vw - 24px)); display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
@@ -1029,6 +1073,63 @@ tr.ld-pedit > td { background: var(--panel, rgba(0,0,0,.03)); padding: 6px 10px 
 .ld-ptbl select { padding: 3px 4px; font: inherit; }
 .ld-mtbl input.over { border-color: var(--warn); background: var(--warn-soft); }
 @media print { .ts-table input.rs-q, .ts-table input.rs-p, #rsDisc { display: none; } }
+/* inspection check-off sheets (v33) */
+.modal-card.chk-card { width: min(860px, 100%); display: flex; flex-direction: column; }
+.chk-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.chk-body { overflow: auto; flex: 1; min-height: 0; }
+.chk-sheet { display: none; }
+.chk-note { margin: 4px 0 8px; font-size: 13px; color: var(--muted); }
+.chk-ttl { font-size: 18px; font-weight: 700; }
+.chk-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.chk-row label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); flex: 1 1 220px; }
+.chk-row input { height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); font-size: 16px; }
+.chk-insp { margin: 10px 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; }
+.chk-pill, .chk-it { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--fg); font: inherit; cursor: pointer; text-align: left; }
+.chk-pill { padding: 6px 12px; font-size: 16px; font-weight: 600; }
+.chk-pill.on, .chk-it.on { border-color: var(--ok); }
+.chk-box { flex: none; width: 26px; height: 26px; border: 2px solid var(--muted); border-radius: 5px; display: inline-grid; place-items: center; font-weight: 700; font-size: 18px; color: #fff; }
+.chk-box.on { background: var(--ok); border-color: var(--ok); }
+.chk-sec { border-top: 1px solid var(--line); padding: 8px 0; }
+.chk-sec.off h3 { color: var(--muted); }
+.chk-sh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chk-sh h3 { margin: 0; font-size: 16px; flex: 1 1 260px; }
+.chk-cnt { font-size: 13px; color: var(--muted); }
+.chk-sec ul, .chk-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.chk-it { width: 100%; min-height: 46px; padding: 8px 10px; font-size: 15px; flex-wrap: wrap; }
+.chk-it span:not(.chk-box) { flex: 1 1 200px; }
+.chk-it small { color: var(--muted); font-size: 12px; }
+.chk-it.sub { margin-left: 28px; width: calc(100% - 28px); }
+.chk-it:disabled { cursor: default; opacity: 1; }
+.chk-h { font-weight: 700; font-size: 14px; margin-top: 4px; }
+.chk-n { font-size: 13px; color: var(--muted); font-style: italic; padding-left: 4px; }
+.chk-say { font-size: 13px; border-top: 1px solid var(--line); padding-top: 10px; }
+.chk-signbox, .chk-signed { border: 2px solid var(--accent); border-radius: 8px; padding: 10px; display: grid; gap: 8px; }
+#chkPad { width: 100%; max-width: 600px; aspect-ratio: 600 / 170; background: #fff; border: 1px solid var(--line); border-radius: 6px; touch-action: none; }
+.chk-signrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.chk-why { flex: 1; color: var(--warn); font-size: 14px; }
+.chk-signed { border-color: var(--ok); }
+.chk-signed img { max-width: 320px; background: #fff; border: 1px solid var(--line); border-radius: 4px; }
+.chk-signbox .danger { justify-self: start; }
+.chk-open { width: 100%; display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.chk-open span { font-size: 13px; color: var(--muted); }
+.chk-open .chk-ok { color: var(--ok); font-weight: 600; } .chk-open .chk-wait { color: var(--warn); }
+.chk-psign { display: flex; gap: 30px; align-items: flex-end; flex-wrap: wrap; margin-top: 10px; }
+.chk-psign img { height: 60px; vertical-align: bottom; }
+.chk-line { display: inline-block; width: 240px; border-bottom: 1px solid #000; height: 18px; } .chk-line.short { width: 120px; }
+.chk-pjob { margin-left: auto; font-size: 11px; }
+@media print {
+  body.print-chk { background: #fff !important; overflow: visible; height: auto; }
+  body.print-chk > *:not(#chkModal) { display: none !important; }
+  body.print-chk #chkModal { position: static; background: none; padding: 0; display: block; }
+  body.print-chk #chkModal .modal-card { width: 100%; max-height: none; border: 0; padding: 0; overflow: visible; background: #fff; box-shadow: none; display: block; }
+  body.print-chk #chkModal .modal-card > :not(#chkSheet) { display: none !important; }
+  body.print-chk .chk-sheet { display: block; color: #000; font-family: Arial, Helvetica, sans-serif; font-size: 11pt; }
+  body.print-chk .chk-sheet * { color: #000 !important; }
+  body.print-chk .chk-sheet input { border: 0; border-bottom: 1px solid #000; border-radius: 0; background: none; height: 22px; padding: 0; }
+  body.print-chk .chk-sheet .chk-it, body.print-chk .chk-sheet .chk-pill { border: 0; background: none; min-height: 0; padding: 1px 0; }
+  body.print-chk .chk-sheet .chk-box { width: 14px; height: 14px; font-size: 11px; border: 1px solid #000; color: #000; background: none; }
+  body.print-chk .chk-sheet .chk-sec ul { gap: 1px; } body.print-chk .chk-sheet .chk-sec { break-inside: avoid; padding: 4px 0; }
+}
 /* panel schedule (v31) */
 .modal-card.ps-card { width: min(1100px, 100%); }
 .ps-set { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
@@ -1074,12 +1175,13 @@ tr.ld-pedit > td { background: var(--panel, rgba(0,0,0,.03)); padding: 6px 10px 
 
 <div class="app">
   <header class="toolbar" role="toolbar" aria-label="Main toolbar">
-    <div class="brand"><svg class="brand-logo" viewBox="0 0 680 540" aria-hidden="true"><path fill="#3a62c8" d="M210,18 L300,18 L365,152 L243,152 L184,312 L150,328 L222,328 L140,526 L22,526 Z"/><path fill="#1c2233" d="M372,162 L514,524 L456,524 L426,442 L212,442 L347,265 L293,265 Z"/><path fill="#3a62c8" d="M545,40 L640,40 L640,410 C640,480 590,525 520,525 L514,525 L490,462 C527,458 545,440 545,400 Z"/></svg>AJ Residential <small>Takeoff · v33<span id="brandPos"></span></small></div>
+    <div class="brand"><svg class="brand-logo" viewBox="0 0 680 540" aria-hidden="true"><path fill="#3a62c8" d="M210,18 L300,18 L365,152 L243,152 L184,312 L150,328 L222,328 L140,526 L22,526 Z"/><path fill="#1c2233" d="M372,162 L514,524 L456,524 L426,442 L212,442 L347,265 L293,265 Z"/><path fill="#3a62c8" d="M545,40 L640,40 L640,410 C640,480 590,525 520,525 L514,525 L490,462 C527,458 545,440 545,400 Z"/></svg>AJ Residential <small>Takeoff · v38<span id="brandPos"></span></small></div>
     <button class="btn sm look-btn" id="lookBtn" type="button" title="Switch between the new look and the classic look. Nothing else changes.">Classic look</button>
     <button class="btn sm look-btn" id="meBtn" type="button" hidden title="Who is signed in, sign out, and the Admin page">Admin</button>
     <button class="btn sm look-btn" id="leadBtn" type="button" hidden title="Leadership: job schedule and the master parts sheet">Leadership</button>
     <span class="va-box no-print" id="vaBox" hidden></span>
     <button class="btn sm look-btn" id="msgBtn" type="button" hidden title="Parts of the drawings people sent you, and your answers">Messages</button>
+    <button class="btn sm look-btn" id="dirBtn" type="button" title="Directions: how to use the app, step by step">❓ Directions</button>
     <div class="ref-dock" id="refDock" aria-label="Reference sheets"></div>
     <button class="btn jobbtn" id="jobBtn" type="button" title="Open, start or edit jobs"><span class="jl">Job</span><span class="jn" id="jobName">Example job</span></button>
 
@@ -1115,6 +1217,10 @@ tr.ld-pedit > td { background: var(--panel, rgba(0,0,0,.03)); padding: 6px 10px 
     <button class="btn" id="psBtn" type="button" title="Panel schedule from the circuits on the plan, to print and post in the panel door">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 1.5h10v13H3z"/><path d="M8 1.5v13M4.8 4.5h1.6M9.6 4.5h1.6M4.8 7.5h1.6M9.6 7.5h1.6M4.8 10.5h1.6M9.6 10.5h1.6"/></svg>
       Panel schedule
+    </button>
+    <button class="btn" id="chkBtn" type="button" title="Inspection check-off sheets: the foreman checks each item off and signs before an inspection is called">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.5 1.5h9v13h-9z"/><path d="m5.5 5 1 1 2-2M5.5 9l1 1 2-2M10 5h1M10 9h1M5.5 12.5h5"/></svg>
+      Check-off<span id="chkBtnN"></span>
     </button>
 
     <button class="btn" id="coBtn" type="button" title="Change orders: count and price extra work apart from the base bid">
@@ -1260,6 +1366,9 @@ tr.ld-pedit > td { background: var(--panel, rgba(0,0,0,.03)); padding: 6px 10px 
           <button class="btn tool" id="officeMkBtn" type="button" hidden title="Show the office mark-ups faded, or hide them. Nothing changes in the estimate.">Office mark-ups: faded</button>
           <button class="btn tool primary" id="markupsBtn" type="button" hidden title="The drawings are marked up: save the field marks, copy a link that opens straight to them, and send it to the COO for approval in the leadership app">Mark-ups done: send to COO</button>
           <button class="btn tool" id="replBtn" type="button" title="Addendum: swap this sheet for a revised drawing and keep your markups">Replace sheet</button>
+          <button class="btn tool" id="copyBtn" type="button" title="Make a second copy of this sheet with all its counts, runs, scale and typical rooms. It goes right after this sheet.">Copy sheet</button>
+          <button class="btn tool" id="copyBlankBtn" type="button" title="Make a clean copy of this drawing with no mark-ups on it: no symbols, runs, notes or pins. The scale comes along. It goes right after this sheet.">Copy blank</button>
+          <button class="btn tool" id="copyDelBtn" type="button" hidden title="This sheet is a copy: take it out of the job. The sheet it was copied from stays.">Delete this copy</button>
           <button class="btn tool" id="replOld" type="button" aria-pressed="false" title="Flip between the old and new drawing" hidden>Show old</button>
           <button class="btn tool" id="replAlign" type="button" aria-pressed="false" title="Click 2 spots on the old drawing and the same 2 on the new one, and your markups move to match" hidden>Line up</button>
           <p class="tool-sub">Let the app read it</p>
@@ -1327,6 +1436,7 @@ tr.ld-pedit > td { background: var(--panel, rgba(0,0,0,.03)); padding: 6px 10px 
     <button class="btn sm" id="phSheet" type="button" aria-expanded="false" title="Show all sheets">Sheet –</button>
     <button class="btn sm" id="phNext" type="button" aria-label="Next sheet">›</button>
     <button class="btn sm primary" id="phTools" type="button" aria-expanded="false">Tools</button>
+    <button class="btn sm" id="phHelp" type="button" aria-label="Directions" title="Directions: how to use the app">?</button>
   </nav>
 
   <form class="labelbar" id="labelForm" autocomplete="off">
@@ -1827,6 +1937,16 @@ tr.ld-pedit > td { background: var(--panel, rgba(0,0,0,.03)); padding: 6px 10px 
   </div>
 </div>
 
+<div class="modal" id="chkModal" hidden role="dialog" aria-modal="true" aria-labelledby="chkTitle">
+  <div class="modal-card chk-card">
+    <div class="ts-head"><h2 id="chkTitle">Inspection check-off sheets</h2>
+      <span class="chk-acts"><button class="btn" type="button" id="chkBack" hidden>‹ All sheets</button><button class="btn" type="button" id="chkPrint" hidden>Print or save PDF</button>
+      <button class="btn" type="button" id="chkNewBtn" hidden>+ New check-off sheet</button><button class="btn primary" type="button" id="chkClose">Done</button></span></div>
+    <div class="chk-body" id="chkBody"></div>
+    <div class="chk-sheet" id="chkSheet"></div>
+  </div>
+</div>
+
 <div class="modal" id="roomModal" hidden role="dialog" aria-modal="true" aria-labelledby="roomTitle">
   <form class="modal-card" id="roomForm" autocomplete="off">
     <h2 id="roomTitle">Typical room</h2>
@@ -2057,6 +2177,18 @@ tr.ld-pedit > td { background: var(--panel, rgba(0,0,0,.03)); padding: 6px 10px 
   </form>
 </div>
 
+<div class="modal" id="dirModal" hidden role="dialog" aria-modal="true" aria-labelledby="dirTitle">
+  <div class="modal-card dir-card" id="dirCard">
+    <h2 id="dirTitle">Directions</h2>
+    <div class="dir-who" id="dirWho" role="group" aria-label="Show directions for"></div>
+    <div class="dir-main">
+      <nav class="dir-nav" id="dirNav" aria-label="Topics"></nav>
+      <section class="dir-body" id="dirBody" aria-live="polite"></section>
+    </div>
+    <div class="dir-foot"><button class="btn" type="button" id="dirBack">‹ All topics</button><button class="btn" type="button" id="dirPrev">‹ Back</button><button class="btn" type="button" id="dirNext">Next ›</button><span class="spacer"></span><button class="btn primary" type="button" id="dirClose">Close</button></div>
+  </div>
+</div>
+
 <div class="modal" id="scaleModal" hidden role="dialog" aria-modal="true" aria-labelledby="scaleTitle">
   <form class="modal-card" id="scaleForm" autocomplete="off">
     <h2 id="scaleTitle">Set the sheet scale</h2>
@@ -2122,7 +2254,7 @@ function db() {
 async function store(fn, name = "pages") {
   try { const d = await db(); const tx = d.transaction(name, "readwrite"); fn(tx.objectStore(name)); await new Promise(r => { tx.oncomplete = tx.onerror = tx.onabort = r; }); } catch (e) {}
 }
-const meta = p => ({ fileId: p.fileId || null, name: p.name, zoom: p.zoom, pxPerInch: p.pxPerInch || null, ftPerPx: p.ftPerPx || null, scaleLabel: p.scaleLabel || "", runs: p.runs, devices: p.devices, hl: p.hl || [], pins: p.pins || [], rooms: p.rooms || [], add: p.add || "", prevAdd: p.prevAdd || "", cloud: p.cloud || null });
+const meta = p => ({ fileId: p.fileId || null, name: p.name, zoom: p.zoom, pxPerInch: p.pxPerInch || null, ftPerPx: p.ftPerPx || null, scaleLabel: p.scaleLabel || "", runs: p.runs, devices: p.devices, hl: p.hl || [], pins: p.pins || [], rooms: p.rooms || [], add: p.add || "", prevAdd: p.prevAdd || "", cloud: p.cloud || null, copyOf: p.copyOf || null });
 // vec = that sheet's own one-page PDF, so zooming in draws it sharp (v136)
 const savePage = (p, i) => p.example ? null : (scheduleSync(), store(s => s.put({ id: p.id, jobId: job.id, order: i, blob: p.blob, thumb: p.thumb || null, words: p.words || null, prevBlob: p.prevBlob || null, vec: p.vec || null, ...meta(p) })));
 const saveMeta = (p, quiet) => p.example ? null : (quiet || scheduleSync(), store(s => { const g = s.get(p.id); g.onsuccess = () => g.result && s.put({ ...g.result, ...meta(p) }); }));
@@ -2140,7 +2272,7 @@ async function loadSaved(jobId) {
   try {
     const all = await pagesOf(jobId);
     return all.sort((a, b) => a.order - b.order).map(r => ({ id: r.id, name: r.name || "", zoom: r.zoom || "FULL", blob: r.blob, url: URL.createObjectURL(r.blob), thumb: r.thumb || null, thumbUrl: r.thumb ? URL.createObjectURL(r.thumb) : null,
-      pxPerInch: r.pxPerInch || null, ftPerPx: r.ftPerPx || null, scaleLabel: r.scaleLabel || "", runs: r.runs || [], devices: r.devices || [], hl: r.hl || [], pins: r.pins || [], rooms: r.rooms || [], fileId: r.fileId || null, words: r.words || null, add: r.add || "", prevAdd: r.prevAdd || "", prevBlob: r.prevBlob || null, vec: r.vec || null, cloud: r.cloud || null }))
+      pxPerInch: r.pxPerInch || null, ftPerPx: r.ftPerPx || null, scaleLabel: r.scaleLabel || "", runs: r.runs || [], devices: r.devices || [], hl: r.hl || [], pins: r.pins || [], rooms: r.rooms || [], fileId: r.fileId || null, words: r.words || null, add: r.add || "", prevAdd: r.prevAdd || "", prevBlob: r.prevBlob || null, vec: r.vec || null, cloud: r.cloud || null, copyOf: r.copyOf || null }))
       .map((p, i, all) => ({ ...p, zoom: all[0].zoom === "FREE" ? "FULL" : all[0].zoom })); // every sheet shares one zoom
   } catch (e) { return []; }
 }
@@ -2498,6 +2630,8 @@ function renderSheet() {
   if (img.getAttribute("src") !== want) img.src = want;
   img.classList.toggle("repl-old", want !== p.url);
   $("replBtn").disabled = !has || !!cmp || !!p.example;
+  $("copyBtn").disabled = $("copyBlankBtn").disabled = !has || !!cmp || !!p.example || fieldMode || !can("edit");
+  $("copyDelBtn").hidden = !(has && p.copyOf) || fieldMode || !can("edit"); $("copyDelBtn").disabled = !!cmp;
   $("replOld").hidden = $("replAlign").hidden = !p.prevBlob;
   $("replOld").setAttribute("aria-pressed", want !== p.url); $("replOld").textContent = want !== p.url ? `Showing old (${p.prevAdd || "original"})` : "Show old";
   paintCmp();
@@ -3273,6 +3407,7 @@ const RES_ITEMS = [
   {"id": "hvac70", "name": "HVAC Feed - 70A", "cat": "HVAC", "mins": 150.6, "labor": 250.0, "material": 153.0, "price": 403.0, "notes": "50' 2/2/2/4 SER AL, 100A disconnect, $25 misc", "sym": symbolHvacDisconnect('70A')},
   {"id": "sub100", "name": "100A Sub Panel (75')", "cat": "Panels & service", "mins": 325.9, "labor": 541.0, "material": 353.91, "price": 894.91, "notes": "75' 2-2-2-4, 100A 20-space panel, $50 misc", "sym": symbolPanel('SUB','100A')},
   {"id": "sub200", "name": "200A Sub Panel", "cat": "Panels & service", "mins": 435.99, "labor": 723.75, "material": 631.25, "price": 1355.0, "notes": "75' 4/0-4/0-4/0-2/0, 200A 40-space panel, $50 misc", "sym": symbolPanel('SUB','200A')},
+  {"id": "mp200", "name": "200A Main Panel (in the service price)", "cat": "Panels & service", "mins": 0, "labor": 0, "material": 0, "price": 0, "parts": [], "notes": "where the main panel goes; its price is in the service", "sym": symbolPanel('MAIN','200A'), "added": 33},
   {"id": "svc200ug", "name": "200A Service - Underground", "cat": "Panels & service", "mins": 640.36, "labor": 1063.0, "material": 997.3, "price": 2060.3, "parts": [{"q": 1, "u": "ea", "n": "meter"}, {"q": 1, "u": "ea", "n": "200A panel"}, {"q": 0, "u": "ft", "n": "4/0 feeders"}, {"q": 0, "u": "ea", "n": "LBs"}, {"q": 0, "u": "ft", "n": "sch80"}, {"q": 0, "u": "ea", "n": "GFCI breakers"}, {"q": 50, "u": "$", "n": "misc"}], "notes": "meter, 200A panel, 4/0 feeders, LBs, sch80, GFCI breakers, $50 misc", "sym": symbolServiceUnderground('200A')},
   {"id": "svc200oh", "name": "200A Service - Overhead", "cat": "Panels & service", "mins": 640.36, "labor": 1063.0, "material": 1114.42, "price": 2177.42, "parts": [{"q": 0, "u": "ft", "n": "4/0 feeders"}, {"q": 0, "u": "ft", "n": "2.5\" rigid"}, {"q": 0, "u": "ea", "n": "LBs"}, {"q": 0, "u": "ea", "n": "ground rods"}, {"q": 0, "u": "ea", "n": "GFCI breakers"}, {"q": 50, "u": "$", "n": "misc"}], "notes": "4/0 feeders, 2.5\" rigid, LBs, ground rods, GFCI breakers, $50 misc", "sym": symbolServiceOverhead('200A')},
   {"id": "svc400", "name": "400A Service", "cat": "Panels & service", "mins": 1004.16, "labor": 1666.9, "material": 2161.0, "price": 3827.9, "parts": [{"q": 1, "u": "ea", "n": "meter"}, {"q": 2, "u": "ea", "n": "200A panel"}, {"q": 0, "u": "ft", "n": "4/0 feeders"}, {"q": 0, "u": "ft", "n": "sch80"}, {"q": 0, "u": "ea", "n": "ground rods"}, {"q": 0, "u": "ea", "n": "GFCI breakers"}, {"q": 50, "u": "$", "n": "misc"}], "notes": "meter, 2x 200A panels, 4/0 feeders, sch80, ground rods, GFCI breakers, $50 misc", "sym": symbolPanel('SVC','400A')},
@@ -3466,7 +3601,8 @@ function buildResToolbox(box) {
     const gc = document.createElement("span"); gc.className = "gcount"; gc.dataset.group = resSlug(cat); sum.appendChild(gc);
     det.appendChild(sum);
     const wrap = document.createElement("div"); wrap.className = "tbx-items";
-    items.forEach(it => {
+    if (cat === SVC_CAT) wrap.appendChild(svcBlock());
+    items.filter(it => !SVC_OWN.has(it.id)).forEach(it => {
       const d = DEVICES["R-" + it.id];
       const b = document.createElement("button"); b.type = "button"; b.className = "dev rs-dev"; b.dataset.resdev = d.id;
       b.setAttribute("aria-pressed", "false"); b.title = `${it.name} · ${fmtC(it.price)} each · ${it.notes}`;
@@ -3510,7 +3646,84 @@ function buildResToolbox(box) {
   });
   det.appendChild(wrap); box.appendChild(det);
 }
+/* Service size (Jonathan 2026-12-01: "the pm should be the one selecting the service size. there also needs to be a count
+   for meter service and for panel so they can place them on the drawing maybe when you select the service size it has the
+   things that need to be placed"). The PM (the "service" access on the Admin page) picks the size in Panels & service; the
+   toolbox then lists what to place for it with "placed of needed": the meter / service (the priced service item, placed
+   where the meter goes) and the main panel(s), which are $0 because the service price covers them. Everyone else sees the
+   pick but can't change it, and can only place the service the PM picked. Saved as { id, by, at } in job.svc and in the field
+   layer (so a PM on a field login can pick it too); the newest wins. */
+const SVC_CAT = "Panels & service";
+const SVC_SIZES = [
+  { id: "svc200ug", name: "200A underground", place: [["mp200", 1]] },
+  { id: "svc200oh", name: "200A overhead", place: [["mp200", 1]] },
+  { id: "svc400", name: "400A", place: [["mp200", 2]] },
+  { id: "svc600", name: "600A", place: [["mp200", 3]] },
+];
+const SVC_OWN = new Set([...SVC_SIZES.map(z => z.id), "mp200"]); // only placed from the service list
+function svcPick() {
+  const a = job && job.svc, b = fieldLayer && fieldLayer.svc;
+  const r = a && b ? (b.at > a.at ? b : a) : a || b;
+  return r && r.id ? r : null;
+}
+const svcSize = () => { const r = svcPick(); return r ? SVC_SIZES.find(z => z.id === r.id) || null : null; };
+// how many are on every sheet of the job, the field's marks included
+const svcPlaced = id => pages.reduce((n, pg) => n + qtyOn(pg, id) + (pg.ghost && pg.ghost.devices ? pg.ghost.devices.filter(v => v.t === id).length : 0), 0);
+function svcSet(id) {
+  if (!can("service")) return toast("Only the PM picks the service size.");
+  if (!job) { svcRender(); return toast("Open a job first."); }
+  const rec = { id, by: teamWho || "", at: Date.now() };
+  if (!fieldMode) { job.svc = rec; saveJob(job); }
+  if (teamOn) { fieldLayer.svc = rec; fieldTouch(); }
+  else if (fieldMode) return toast("Sign in to save the service size.");
+  svcRender();
+  const z = svcSize();
+  toast(z ? `Service size: ${z.name}. Place the meter and panel${z.place[0][1] > 1 ? "s" : ""} listed under it.` : "Service size cleared.");
+}
+function svcBlock() {
+  const box = document.createElement("div"); box.className = "svc-box"; box.id = "svcBox";
+  const lab = document.createElement("label"); lab.className = "svc-pick";
+  const sel = document.createElement("select"); sel.id = "svcSel"; sel.setAttribute("aria-label", "Service size");
+  [["", "Pick the service size"], ...SVC_SIZES.map(z => [z.id, z.name + " service"])].forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; sel.appendChild(o); });
+  sel.onchange = () => svcSet(sel.value);
+  lab.append("Service size", sel);
+  const who = document.createElement("small"); who.id = "svcWho";
+  const list = document.createElement("div"); list.id = "svcList";
+  box.append(lab, who, list);
+  return box;
+}
+function svcRender() {
+  const sel = $("svcSel"); if (!sel) return;
+  const r = svcPick(), z = svcSize(), pm = can("service");
+  sel.value = z ? z.id : ""; sel.disabled = !pm;
+  sel.title = pm ? "You pick the service size for this job." : "Only the PM picks the service size.";
+  $("svcWho").textContent = z ? (r.by ? `Picked by ${r.by}` : "Picked by the PM") : pm ? "Pick it and the meter and panel to place show up here." : "Waiting on the PM to pick the service size.";
+  const list = $("svcList");
+  const want = z ? [[z.id, 1, "Meter / service"], ...z.place.map(([id, n]) => [id, n, n > 1 ? "Main panels" : "Main panel"])] : [];
+  const key = want.map(w => w.join("|")).join(",");
+  if (list.dataset.key !== key) {
+    list.dataset.key = key; list.replaceChildren();
+    want.forEach(([id, n, what]) => {
+      const it = RES_ITEMS.find(x => x.id === id), d = DEVICES["R-" + id]; if (!it || !d) return;
+      const b = document.createElement("button"); b.type = "button"; b.className = "dev rs-dev svc-dev"; b.dataset.svcdev = d.id; b.dataset.need = n;
+      b.title = `${it.name} · ${it.price ? fmtC(it.price) + " each" : "in the service price"} · ${it.notes || ""}`;
+      b.appendChild(swatch(d));
+      const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = what;
+      const sm = document.createElement("small"); sm.textContent = it.name + (it.price ? " · " + fmtC(it.price) : ""); nm.appendChild(sm);
+      const ct = document.createElement("span"); ct.className = "ct svc-ct";
+      b.append(nm, ct);
+      b.onclick = () => { setTool("place", d.id); resCounts(pages[current]); };
+      list.appendChild(b);
+    });
+  }
+  list.querySelectorAll("[data-svcdev]").forEach(b => {
+    const n = +b.dataset.need, have = svcPlaced(b.dataset.svcdev), ct = b.querySelector(".ct");
+    ct.textContent = `${have} of ${n}`; ct.classList.toggle("done", have >= n); ct.classList.toggle("over", have > n);
+    b.setAttribute("aria-pressed", tool === "place" && placeType === b.dataset.svcdev);
+  });
+}
 function resCounts(p) {
+  svcRender();
   document.querySelectorAll("[data-resdev]").forEach(b => {
     b.querySelector(".ct").textContent = p ? qtyOn(p, b.dataset.resdev) || "" : "";
     b.setAttribute("aria-pressed", tool === "place" && placeType === b.dataset.resdev);
@@ -5766,6 +5979,49 @@ $("coChipBase").onclick = () => { coSet(null); toast("Back to the base bid."); }
 // the count sheet, material list, bid and proposal say which change order they are
 { const inner = renderTakeoff; renderTakeoff = function () { const r = inner.apply(this, arguments); const c = coCur(); if (c && !/^Change order/.test($("tsTitle").textContent)) $("tsTitle").textContent = `${coLabel(c)} · ${$("tsTitle").textContent}`; return r; }; }
 
+/* ---------- Copy sheet (Jonathan 2026-12-01): the PM copies one drawing sheet and the copy keeps its counts ----------
+   Counts (placed symbols), runs, scale and typical rooms come along with new ids, so marking one installed in the field
+   doesn't mark the other. Highlights, pins and field marks stay on the original only. The copy goes right after it,
+   uses the same picture (online too, nothing uploads again), and can be deleted with "Delete this copy". */
+// sheet order lives in each saved sheet; after putting one in the middle, every sheet gets its new spot
+const saveOrder = () => store(s => pages.forEach((pg, i) => { if (pg.example) return; const g = s.get(pg.id); g.onsuccess = () => g.result && g.result.order !== i && s.put({ ...g.result, order: i }); }));
+// blank (Jonathan 2026-12-01): the same drawing with no mark-ups at all, only its scale
+function copySheet(blank) {
+  const p = pages[current]; if (!p || p.example || cmp) return;
+  if (fieldMode || !can("edit")) return toast("Only the office can copy sheets.");
+  if (loading) return toast("Still adding plans. Wait for those to finish, then copy the sheet.");
+  if (pages.length >= MAX_PAGES) return toast(`This job already has ${MAX_PAGES} sheets, the limit.`);
+  commitName();
+  const cl = o => JSON.parse(JSON.stringify(o || [])), at = current + 1;
+  const runs = blank ? [] : cl(p.runs).map(r => ({ ...r, id: uid() }));
+  const devices = blank ? [] : cl(p.devices).map(v => v.id ? { ...v, id: uid() } : v);
+  const rooms = blank ? [] : cl(p.rooms).map(m => m.id ? { ...m, id: uid() } : m);
+  const base = (p.name || "").trim() || "Sheet " + (current + 1);
+  const sfx = blank ? "blank" : "copy";
+  let name = `${base} ${sfx}`, k = 2; while (pages.some(x => x.name === name)) name = `${base} ${sfx} ${k++}`;
+  const c = { id: uid(), name, zoom: p.zoom, view: p.view ? { ...p.view } : null, blob: p.blob, url: p.blob ? URL.createObjectURL(p.blob) : p.url,
+    thumb: p.thumb || null, thumbUrl: p.thumb ? URL.createObjectURL(p.thumb) : null, pxPerInch: p.pxPerInch || null, ftPerPx: p.ftPerPx || null, scaleLabel: p.scaleLabel || "",
+    runs, devices, hl: [], pins: [], rooms, fileId: null, words: p.words || null, add: p.add || "", prevAdd: "", prevBlob: null, vec: p.vec || null,
+    cloud: p.cloud ? { ...p.cloud } : null, copyOf: p.id };
+  delete c.cloud?.prev;
+  pages.splice(at, 0, c);
+  savePage(c, at); saveOrder(); touchJob();
+  go(at);
+  const n = devices.length, r = runs.length;
+  toast(blank ? `Clean copy “${name}” made, with no mark-ups. Rename it in the sheet name box.` : `Copied to “${name}” with ${n} count${n === 1 ? "" : "s"}${r ? ` and ${r} run${r === 1 ? "" : "s"}` : ""}. Rename it in the sheet name box.`);
+}
+$("copyBtn").onclick = () => copySheet(false);
+$("copyBlankBtn").onclick = () => copySheet(true);
+$("copyDelBtn").onclick = () => {
+  const p = pages[current]; if (!p || !p.copyOf || fieldMode || !can("edit")) return;
+  if (!confirm(`Delete “${sheetName(p, current)}”? It's a copy, so the sheet it came from stays. Its counts and runs go with it.`)) return;
+  const i = current; pages.splice(i, 1);
+  if (tabs.includes(p.id)) closeTab(p.id);
+  store(s => s.delete(p.id)); saveOrder(); touchJob(); scheduleSync();
+  current = Math.max(0, i - 1); $("nameInput").value = pages[current] ? pages[current].name : ""; // so go() doesn't put the copy's name on this sheet
+  go(current); toast("Copy deleted.");
+};
+
 /* ---------- Addendum: replace a sheet, keep the markups ---------- */
 let replFile = null, replPdf = null;
 const prevUrl = p => p.prevUrl || (p.prevUrl = URL.createObjectURL(p.prevBlob));
@@ -7981,6 +8237,196 @@ $("psPrint").onclick = () => {
   try { window.print(); } catch (e) { done(); toast("Printing isn't allowed here."); }
   setTimeout(done, 60000);
 };
+/* Inspection check-off sheets (Jonathan 2026-12-01): the foreman taps each item on AJ's Residential Inspections Checklist
+   as it's done, then signs on the screen. Signing sends it to the office and locks it; a PM or admin can unlock it.
+   Saved in the job's field layer (fieldLayer.chk = { form id: form }), never in the estimate, so it loads on every
+   screen like the installed marks. Only people with "Check-off sheets" (the foreman, set on the Admin page) can change it.
+   Items: "-" is a sub item, "#" a heading you don't check, "*" a note. Item ids are the section key + its place. */
+const CHK_SECS = [
+  { k: "meter", name: "Meter Base & Panel check list", items: ["Set panel.", "-Set correct depth for wall finish type.", "-Torquing wire termination to panel specs.",
+    "Set meter base.", "-Conduit run – Pull string installed.", "-Isolated ground bar installed.", "-1 GFI Receptacle installed.", "-Torquing wire termination to panel specs.", "-Verify installation methods with specs in DRIVE per power company."] },
+  { k: "sub", name: "30 - 200 Amp Sub-Panels – Check also", items: ["Remove bonding screw & isolate ground and neutral.", "Install (1) ground rod.", "Install (1) ground bridge."] },
+  { k: "svc", name: "200 - 400 Amp Service – Check also", items: ["Meter and panel tied in.", "2 Ground rods installed.", "All green screws installed.", "Bonding jumpers/screws installed per disconnect."] },
+  { k: "swap", name: "200 - 400 Amp Panel Swap – Check also", items: ["Meter and panel tied in.", "Verify (2) Ground rods are reuseable. If not, install new.", "Verify (1) Ground bridge is reuseable. If not, install new.",
+    "Bonding jumpers/screws installed.", "Label new panel.", "Tie in ALL breakers for RI & SR.", "Verify installation methods per power company specs.", "Once power is back on test all breakers.", "Test Main Panel for correct voltage."] },
+  { k: "ped", name: "200 - 400 Amp Pedestal – Check also", items: ["Set pedestal securely per power comp specs. *See specs in DRIVE", "Meter and panel tied in.", "Conduit run, pull string installed when required.",
+    "(2) Ground rods.", "(1) Ground bridge.", "(1) GFCI WP Receptacle installed (with bubble cover) per disconnect.", "All green screws installed.", "Only install (1) breaker for RI & SR.",
+    "Bonding jumpers/screws installed.", "Label GFCI and breaker(s) in panel.", "Panel covers installed.", "Make sure everything has been caulked and waterproofed.", "Verify installation methods per power company specs."] },
+  { k: "oh", name: "200 Amp Overhead Service – Check also", items: ["Set panel/disconnect.", "Meter and panel tied in.", "Mast installed to power company specs.", "(2) Ground rods.", "(1) Ground bridge.",
+    "(1) GFCI WP Receptacle installed.", "All green screws installed.", "Only install (1) breaker for RI & SR.", "Bonding jumpers/screws installed.", "Label GFCI and breakers in panel.",
+    "Eye bolt installed *per power comp specs.", "Verify installation methods per power company specs."] },
+  { k: "barn", name: "Barns/Out Buildings – Check also", items: ["1 Light by man door", "1 GFCI WP Receptacle", "MC Cable in all exposed areas", "All receptacles GFCI protected",
+    "Make sure exterior WP GFCI is set within 25' of A/C Unit", "Verify wire size and location for A/C unit feeds.", "Verify wire size and location for water heater feed.", "*Arc fault is not required.",
+    "*If a woodshop or agriculture building, all lights, switches, receptacles and fixtures must be dust proof.", "Verify strapping and securing for wire and conduit per code"] },
+  { k: "res", name: "Residential Spaces RI & SR – Check also", items: ["Smoke detectors installed per code", "Receptacle placement is to code in each room.",
+    "#GFCI Receptacles", "-Kitchen", "-Laundry", "-Bathroom", "-Garage", "-Exterior (W/WP Cover)",
+    "#Code dedicated circuits", "-Kitchen (2)", "-Kitchen appliances", "-Laundry room", "-Bathroom", "-Garage",
+    "#ARC Fault Breakers", "-In all living spaces",
+    "Make sure exterior WP GFCI is set within 25' of A/C Unit", "Install SR GFCI receptacle & breaker", "Verify wire size and location for A/C unit feeds.",
+    "Verify wire size and location for water heater feed.", "Verify strapping and securing for wire and conduit per code"] },
+  { k: "fin", name: "Final Inspection Check List", items: ["All lighting fixtures and fans tested and balanced.", "All circuits GFI protected.", "*If Barn - test each location of 3 or 4-Way switches.",
+    "All switches tested, covers on.", "All receptacles tested, covers on.", "All GFI Receptacles tested.", "Exterior receptacles tested & WP cover on.", "Test Main Panel for correct voltage.",
+    "Verify GFCI & ARC fault breakers in all necessary locations.", "Cover all junction boxes.", "Panel labeled.", "Panel fillers. *if necessary", "Put cover on panel."] },
+];
+// "*If Barn - test each location..." is something to do, so it's checked like the rest; only "*Arc fault is not required." and the woodshop rule read as notes
+CHK_SECS.forEach(s => s.list = s.items.map((t, i) => {
+  const kind = t[0] === "#" ? "h" : t[0] === "-" ? "s" : t.startsWith("*Arc") || t.startsWith("*If a woodshop") ? "n" : "c";
+  return { id: s.k + i, kind, t: kind === "c" ? t : t.slice(1) };
+}));
+const CHK_INSP = [["ri", "RI"], ["sr", "SR"], ["fin", "Final"]];
+const CHK_SAY = "I have verified all the above items have been completed and all in working order. I understand that this is not an exhaustive list, and I am required to know code compliance. I also know that I am required to submit a failed inspection report for all failed inspections. And if I believe it was failed unjustly that I can put that in my report to be reviewed by collective management before disciplinary action is taken.";
+let chkOpen = null; // the form on screen, or null for the list
+const chkForms = () => Object.values(fieldLayer.chk || {}).filter(f => !f.del).sort((a, b) => b.at - a.at);
+const chkCan = () => can("checkoff");
+const chkCanUnlock = () => isAdmin || can("cost");
+const chkSigned = f => !!(f.sg && f.sg.img && !f.sg.off);
+// a section is on when someone said so; otherwise meter/panel and residential spaces are, and the final list once Final is picked
+const chkUses = (f, s) => f.use && s.k in f.use ? !!f.use[s.k] : s.k === "meter" || s.k === "res" || (s.k === "fin" && !!(f.insp && f.insp.fin));
+const chkItemDone = (f, id) => !!(f.it && f.it[id] && f.it[id].d);
+function chkLeft(f) { let n = 0, all = 0; CHK_SECS.forEach(s => { if (chkUses(f, s)) s.list.forEach(i => { if (i.kind === "c" || i.kind === "s") { all++; if (!chkItemDone(f, i.id)) n++; } }); }); return { left: n, all }; }
+const chkInspTxt = f => CHK_INSP.filter(([k]) => f.insp && f.insp[k]).map(([, l]) => l).join(" + ") || "No inspection picked yet";
+const chkDate = t => new Date(t).toLocaleDateString();
+function chkSave(f) {
+  if (f) { fieldLayer.chk = { ...(fieldLayer.chk || {}), [f.id]: f }; }
+  if (teamOn && job) fieldTouch(); else if (job) lsSet("aj-chk-" + job.id, JSON.stringify(fieldLayer.chk || {}));
+  chkBadge();
+}
+function chkLoadLocal() { if (teamOn || !job) return; try { fieldLayer.chk = JSON.parse(lsGet("aj-chk-" + job.id) || "{}"); } catch (e) { fieldLayer.chk = {}; } }
+// two screens saved the same sheet: the newer header and signature win, and each item keeps its newest tap
+function chkMerge(mine, theirs) {
+  const out = { ...(theirs || {}) };
+  Object.entries(mine || {}).forEach(([id, a]) => {
+    const b = out[id]; if (!b) { out[id] = a; return; }
+    const top = (a.up || 0) >= (b.up || 0) ? a : b, it = { ...(b.it || {}) };
+    Object.entries(a.it || {}).forEach(([k, r]) => { const o = it[k]; if (!o || r.at > o.at) it[k] = r; });
+    const sg = !a.sg ? b.sg : !b.sg ? a.sg : a.sg.at >= b.sg.at ? a.sg : b.sg;
+    out[id] = { ...top, it, sg: sg || null };
+  });
+  return out;
+}
+function chkBadge() {
+  const fs = job ? chkForms() : [], open = fs.filter(f => !chkSigned(f)).length, done = fs.length - open;
+  $("chkBtnN").textContent = fs.length ? ` (${done ? done + " signed" : ""}${done && open ? ", " : ""}${open ? open + " open" : ""})` : "";
+}
+function chkNew() {
+  if (!job) return toast("Open a job first. Check-off sheets are saved with the job.");
+  const now = Date.now(), f = { id: uid(), at: now, up: now, insp: {}, addr: job.address || job.name || "", lead: teamWho || "", use: {}, it: {}, sg: null };
+  chkSave(f); chkOpen = f.id; chkRender();
+}
+function chkFormHtml(f, print) {
+  const ro = print || chkSigned(f) || !chkCan(), box = (on) => `<span class="chk-box${on ? " on" : ""}">${on ? "✓" : ""}</span>`;
+  let h = `<div class="chk-top"><div class="chk-ttl">Residential Inspections Checklist</div>
+    <p class="chk-note">*Take before and after photos of each project and add to drive folder.<br>*This form must be submitted to the office before inspections can be requested.</p>
+    <div class="chk-row"><label>Job address<input type="text" data-f="addr" value="${esc(f.addr || "")}"${ro ? " disabled" : ""}></label>
+    <label>Tech/Lead name<input type="text" data-f="lead" value="${esc(f.lead || "")}"${ro ? " disabled" : ""}></label></div>
+    <div class="chk-insp"><b>Inspections requested at this time:</b> ${CHK_INSP.map(([k, l]) => `<button type="button" class="chk-pill${f.insp && f.insp[k] ? " on" : ""}" data-insp="${k}"${ro ? " disabled" : ""}>${box(f.insp && f.insp[k])} ${l}</button>`).join("")}</div></div>`;
+  CHK_SECS.forEach(s => {
+    const on = chkUses(f, s);
+    if (print && !on) return;
+    const n = s.list.filter(i => i.kind === "c" || i.kind === "s"), d = n.filter(i => chkItemDone(f, i.id)).length;
+    h += `<section class="chk-sec${on ? "" : " off"}"><div class="chk-sh"><h3>${esc(s.name)}</h3>`;
+    if (!print) h += `<span class="chk-cnt">${on ? `${d} of ${n.length}` : ""}</span>${s.k === "meter" ? "" : `<button type="button" class="btn sm chk-use" data-use="${s.k}"${ro ? " disabled" : ""}>${on ? "On this job ✓" : "Not on this job"}</button>`}`;
+    h += `</div>`;
+    if (on) h += `<ul>${s.list.map(i => {
+      if (i.kind === "h") return `<li class="chk-h">${esc(i.t)}</li>`;
+      if (i.kind === "n") return `<li class="chk-n">${esc(i.t)}</li>`;
+      const r = f.it && f.it[i.id], dn = !!(r && r.d);
+      return `<li><button type="button" class="chk-it${i.kind === "s" ? " sub" : ""}${dn ? " on" : ""}" data-it="${i.id}"${ro ? " disabled" : ""}>${box(dn)}<span>${esc(i.t)}</span>${dn && r.by && !print ? `<small>${esc(r.by)} · ${chkDate(r.at)}</small>` : ""}</button></li>`;
+    }).join("")}</ul>`;
+    h += `</section>`;
+  });
+  h += `<p class="chk-say">${esc(CHK_SAY)}</p>`;
+  return h;
+}
+function chkRender() {
+  chkBadge();
+  const body = $("chkBody"), fs = job ? chkForms() : [];
+  const f = chkOpen && (fieldLayer.chk || {})[chkOpen];
+  $("chkBack").hidden = !f; $("chkPrint").hidden = !f; $("chkNewBtn").hidden = !!f || !chkCan();
+  if (!f || f.del) {
+    chkOpen = null;
+    $("chkTitle").textContent = "Inspection check-off sheets";
+    body.innerHTML = (!job ? `<p class="hint">Open a job first. Check-off sheets are saved with the job.</p>`
+      : !fs.length ? `<p class="hint">No check-off sheets on this job yet.${chkCan() ? " Tap <b>+ New check-off sheet</b> before you call for an inspection." : " The foreman starts one before calling for an inspection."}</p>`
+      : `<ul class="chk-list">${fs.map(x => { const L = chkLeft(x), sd = chkSigned(x);
+          return `<li><button type="button" class="chk-open" data-open="${x.id}"><b>${esc(chkInspTxt(x))}</b><span>Started ${chkDate(x.at)}${x.lead ? " · " + esc(x.lead) : ""}</span>
+            <span class="${sd ? "chk-ok" : "chk-wait"}">${sd ? `✓ Signed by ${esc(x.sg.name)} on ${chkDate(x.sg.at)}. Ready to request the inspection.` : `${L.all - L.left} of ${L.all} checked · not signed yet`}</span></button></li>`; }).join("")}</ul>`)
+      + (chkCan() || !myPerms ? "" : `<p class="hint">Only the foreman can check items off and sign. You can open and print them.</p>`);
+    return;
+  }
+  $("chkTitle").textContent = chkInspTxt(f);
+  const L = chkLeft(f), sd = chkSigned(f), can_ = chkCan();
+  let foot = "";
+  if (sd) foot = `<div class="chk-signed"><img alt="Signature" src="${f.sg.img}"><div>Signed by <b>${esc(f.sg.name)}</b> on ${chkDate(f.sg.at)} ${clockTime(f.sg.at)}</div>
+      ${chkCanUnlock() ? `<button class="btn sm" type="button" id="chkUnlock">Unlock so it can be changed</button>` : ""}</div>`;
+  else if (can_) {
+    const why = !CHK_INSP.some(([k]) => f.insp && f.insp[k]) ? "Pick which inspection you're calling for at the top." : L.left ? `${L.left} item${L.left === 1 ? "" : "s"} still need${L.left === 1 ? "s" : ""} a check.` : !String(f.lead || "").trim() ? "Type the Tech/Lead name at the top." : "";
+    foot = `<div class="chk-signbox"><b>Tech/Lead signature</b> <span class="hint">Sign with your finger in the white box.</span>
+      <canvas id="chkPad" width="600" height="170"></canvas>
+      <div class="chk-signrow"><button class="btn" type="button" id="chkClear">Clear</button><span class="chk-why">${esc(why)}</span>
+      <button class="btn primary" type="button" id="chkSign"${why ? " disabled" : ""}>Sign and send to the office</button></div>
+      ${f.sg && f.sg.off ? `<p class="hint">Unlocked by ${esc(f.sg.by || "the office")} on ${chkDate(f.sg.at)}. Sign again when it's fixed.</p>` : ""}
+      <button class="btn sm danger" type="button" id="chkDel">Delete this sheet</button></div>`;
+  } else foot = `<p class="hint">Not signed yet: ${L.all - L.left} of ${L.all} checked. Only the foreman can check items off and sign.</p>`;
+  body.innerHTML = chkFormHtml(f) + foot;
+  if ($("chkPad")) chkPadInit($("chkPad"));
+}
+let chkInk = false;
+function chkPadInit(c) {
+  const g = c.getContext("2d"); g.lineWidth = 2.6; g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = "#000"; chkInk = false;
+  let last = null;
+  const pt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
+  c.onpointerdown = e => { e.preventDefault(); c.setPointerCapture(e.pointerId); last = pt(e); g.beginPath(); g.arc(last[0], last[1], 1.2, 0, 7); g.fillStyle = "#000"; g.fill(); chkInk = true; };
+  c.onpointermove = e => { if (!last) return; e.preventDefault(); const p = pt(e); g.beginPath(); g.moveTo(last[0], last[1]); g.lineTo(p[0], p[1]); g.stroke(); last = p; };
+  c.onpointerup = c.onpointercancel = () => { last = null; };
+}
+$("chkBody").addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t || t.disabled) return;
+  if (t.dataset.open) { chkOpen = t.dataset.open; chkRender(); $("chkBody").scrollTop = 0; return; }
+  const f = chkOpen && (fieldLayer.chk || {})[chkOpen]; if (!f) return;
+  const now = Date.now(), who = teamWho || "";
+  if (t.id === "chkUnlock") { if (!chkCanUnlock()) return; chkSave({ ...f, sg: { off: true, by: who, at: now } }); chkRender(); return toast("Unlocked. The foreman can change it and sign again."); }
+  if (!chkCan() || chkSigned(f)) return;
+  if (t.dataset.it) {
+    const r = f.it && f.it[t.dataset.it], rec = { d: !(r && r.d), by: who, at: now };
+    chkSave({ ...f, it: { ...(f.it || {}), [t.dataset.it]: rec } });
+  } else if (t.dataset.insp) chkSave({ ...f, up: now, insp: { ...(f.insp || {}), [t.dataset.insp]: !(f.insp && f.insp[t.dataset.insp]) } });
+  else if (t.dataset.use) { const s = CHK_SECS.find(x => x.k === t.dataset.use); chkSave({ ...f, up: now, use: { ...(f.use || {}), [s.k]: !chkUses(f, s) } }); }
+  else if (t.id === "chkClear") { const c = $("chkPad"); c.getContext("2d").clearRect(0, 0, c.width, c.height); chkInk = false; return; }
+  else if (t.id === "chkDel") {
+    if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = "Tap again to delete it for good"; return; }
+    chkSave({ ...f, up: now, del: true }); chkOpen = null; chkRender(); return toast("Check-off sheet deleted.");
+  } else if (t.id === "chkSign") {
+    if (!chkInk) return toast("Sign with your finger in the white box first.");
+    const c = $("chkPad"), w = document.createElement("canvas"); w.width = c.width; w.height = c.height;
+    const g = w.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, w.width, w.height); g.drawImage(c, 0, 0);
+    chkSave({ ...f, up: now, sg: { name: String(f.lead || who).trim().slice(0, 40), img: w.toDataURL("image/png"), by: who, at: now } });
+    chkRender(); $("chkBody").scrollTop = 0;
+    return toast("Signed and sent to the office. You can call for the inspection.");
+  } else return;
+  const y = $("chkBody").scrollTop; chkRender(); $("chkBody").scrollTop = y;
+});
+$("chkBody").addEventListener("change", e => {
+  const t = e.target, f = chkOpen && (fieldLayer.chk || {})[chkOpen];
+  if (!f || !t.dataset.f || !chkCan() || chkSigned(f)) return;
+  chkSave({ ...f, up: Date.now(), [t.dataset.f]: t.value.slice(0, 120) });
+  const y = $("chkBody").scrollTop; chkRender(); $("chkBody").scrollTop = y;
+});
+$("chkBtn").onclick = () => { chkOpen = null; chkRender(); $("chkModal").hidden = false; if (teamOn && job && !fieldDirty) fieldLoad(); };
+$("chkNewBtn").onclick = chkNew;
+$("chkBack").onclick = () => { chkOpen = null; chkRender(); };
+$("chkClose").onclick = () => { $("chkModal").hidden = true; };
+$("chkModal").addEventListener("keydown", e => { if (e.key === "Escape") $("chkModal").hidden = true; });
+$("chkPrint").onclick = () => {
+  const f = chkOpen && (fieldLayer.chk || {})[chkOpen]; if (!f) return;
+  $("chkSheet").innerHTML = chkFormHtml(f, true) + `<div class="chk-psign"><div><b>Tech/Lead Signature:</b> ${chkSigned(f) ? `<img alt="" src="${f.sg.img}">` : "<span class=\"chk-line\"></span>"}</div>
+    <div><b>Date:</b> ${chkSigned(f) ? chkDate(f.sg.at) : "<span class=\"chk-line short\"></span>"}</div><div class="chk-pjob">${esc(job ? job.name : "")}</div></div>`;
+  document.body.classList.add("print-chk");
+  const done = () => { document.body.classList.remove("print-chk"); window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done);
+  try { window.print(); } catch (e) { done(); toast("Printing isn't allowed here."); }
+  setTimeout(done, 60000);
+};
 /* Start new estimate (Jonathan 2026-11-22): walk the plans one category at a time so nothing gets missed.
    Saved on the job (job.guide = { at, st: { step key: "done" | "skip" } }), so it picks up where you left off. */
 const GUIDE = [
@@ -8442,7 +8888,7 @@ const QS_TABS = [["order", "Order", "supplier order approve field"], ["hours", "
   ["prop", "Proposal", "quote send customer price"], ["rate", "Labor rates", "hours table"], ["asm", "Parts lists", "assemblies boxes rings"], ["ug", "Underground sub", "trench ditch"], ["notes", "Notes list", "highlights"]];
 const QS_BTNS = [["uploadBtn", "pdf plans add sheets"], ["fileBtn", "save open file email drive"], ["newJobBtn", "start"], ["jobBtn", "jobs open switch"], ["notesBtn", "highlights"], ["coBtn", "co extra"], ["trkBtn", "tracker won lost"],
   ["cmpBtn", "compare"], ["rsBtn", "second screen monitor"], ["tabPin", "pin tab"], ["measureBtn", "distance ruler"], ["runBtn", "conduit wire footage draw"], ["scaleBtn", "scale"], ["eraseBtn", "delete remove"], ["pinBtn", "pin point dot location label spot"], ["instBtn", "installed install done complete green crew lead progress"], ["instFindBtn", "installed left remaining progress count done"], ["pinFindBtn", "find pins marked field list"],
-  ["hlYBtn", "highlight"], ["hlRBtn", "highlight supplier"], ["roomBtn", "typical repeat"], ["replBtn", "addendum revision revised"], ["lblBtn", "name sheets title block"], ["symBtn", "auto count symbols"],
+  ["hlYBtn", "highlight"], ["hlRBtn", "highlight supplier"], ["roomBtn", "typical repeat"], ["replBtn", "addendum revision revised"], ["copyBtn", "copy duplicate page sheet"], ["copyBlankBtn", "copy blank clean duplicate page sheet no markups"], ["lblBtn", "name sheets title block"], ["symBtn", "auto count symbols"],
   ["pnlBtn", "breakers panel schedule"], ["schedBtn", "fixture schedule lights"], ["impBtn", "import excel csv other app"], ["addCountBtn", "new count fixture type"], ["addWireBtn", "new conduit wire type"]];
 const QS_ICO = { count: '<svg viewBox="-10 -10 20 20"><circle r="6" fill="currentColor"/></svg>', new: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3v10M3 8h10"/></svg>',
   run: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 13V7h6V3h6"/></svg>', tool: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2.5a3 3 0 0 0-3.6 3.9L2 10.8 4.2 13l4.4-4.4A3 3 0 0 0 12.5 5l-2 .5-.5-2z"/></svg>',
@@ -9307,9 +9753,9 @@ async function openJob(j) {
   dropCmp(); sel.clear(); undoStack = []; redoStack = []; updHist(); tabs = [];
   if (teamOn) setDrive(j && j.teamUrl ? "ok" : "idle", j && j.teamUrl ? "Saved online" : "Saved on this computer");
   else setDrive(j && j.driveJsonId ? "ok" : "idle", j && j.driveJsonId ? "Saved to Google Drive" : null);
-  fieldLayer.inst = {}; fieldLayer.pinDone = {}; fieldLayer.decl = {}; fieldLayer.moved = {}; // the last job's installed marks never show on this one
+  fieldLayer.inst = {}; fieldLayer.pinDone = {}; fieldLayer.decl = {}; fieldLayer.moved = {}; fieldLayer.chk = {}; chkBadge(); // the last job's installed marks never show on this one
   if (!j) return loadExamples();
-  instLoadLocal();
+  instLoadLocal(); chkLoadLocal(); chkBadge();
   pages = await loadSaved(j.id);
   current = Math.max(0, pages.findIndex(p => !p.name));
   loadTabs();
@@ -9882,7 +10328,7 @@ async function teamMoveUp() {
 var teamOffline = false, isAdmin = false, signedIn = false;
 // what this person's position can do; everything until the website says otherwise (and always off the website)
 var myPerms = null, posName = "";
-const PERM_KEYS = ["edit", "cost", "hours", "tracker", "lists", "counts", "order", "marks", "scale", "install"];
+const PERM_KEYS = ["edit", "cost", "hours", "tracker", "lists", "counts", "order", "marks", "scale", "install", "service"];
 const TAB_NEEDS = { res: "cost", bid: "cost", prop: "cost", rate: "lists", asm: "lists", count: "counts", sup: "counts", ug: "counts", order: "order", hours: "hours" };
 function can(k) { return !myPerms || myPerms.has(k); }
 function tabOk(v) { const n = TAB_NEEDS[v]; return !n || can(n); }
@@ -10712,7 +11158,7 @@ function drawEditLinks() {
 /* Working without internet */
 function fieldKeep() {
   if (!job) return;
-  const out = { base: fieldUrl, order: fieldLayer.order, gone: fieldLayer.gone, scales: fieldLayer.scales || {}, pinDone: fieldLayer.pinDone || {}, inst: fieldLayer.inst || {}, decl: fieldLayer.decl || {}, moved: fieldLayer.moved || {}, pages: {} };
+  const out = { base: fieldUrl, order: fieldLayer.order, gone: fieldLayer.gone, scales: fieldLayer.scales || {}, pinDone: fieldLayer.pinDone || {}, inst: fieldLayer.inst || {}, decl: fieldLayer.decl || {}, moved: fieldLayer.moved || {}, chk: fieldLayer.chk || {}, pages: {} };
   pages.forEach(p => { if (p.ghost && (p.ghost.devices.length || p.ghost.runs.length)) out.pages[p.id] = p.ghost; });
   lsSet("aj-fieldq-" + job.id, JSON.stringify(out));
 }
@@ -10781,6 +11227,7 @@ function fieldApply(layer, url) {
   ghostBtnShow(); drawOverlay(); renderCounts();
   if (!$("takeoffModal").hidden && tsView === "order") renderTakeoff();
   if (!$("instModal").hidden) drawInstFind();
+  chkBadge(); if (!$("chkModal").hidden && !chkInk) { const y = $("chkBody").scrollTop; chkRender(); $("chkBody").scrollTop = y; }
 }
 async function fieldNewest(j) {
   const r = await fetch(`/api/field?id=${segId(j.id)}`, { cache: "no-store" });
@@ -10822,7 +11269,8 @@ async function fieldPush() {
       markups: fieldLayer.markups || theirs && theirs.markups || null,
       order: { ...(theirs && theirs.order || {}), ...fieldLayer.order, qty: { ...(theirs && theirs.order && theirs.order.qty || {}), ...fieldLayer.order.qty } },
       scales: { ...(theirs && theirs.scales || {}), ...(fieldLayer.scales || {}) }, pinDone: { ...(theirs && theirs.pinDone || {}) }, inst: { ...(theirs && theirs.inst || {}) },
-      decl: { ...(theirs && theirs.decl || {}) }, moved: { ...(theirs && theirs.moved || {}) } };
+      decl: { ...(theirs && theirs.decl || {}) }, moved: { ...(theirs && theirs.moved || {}) }, chk: chkMerge(fieldLayer.chk, theirs && theirs.chk) };
+    { const a = fieldLayer.svc, b = theirs && theirs.svc; const sv = a && b ? (b.at > a.at ? b : a) : a || b; if (sv) out.svc = sv; } // the PM's service size
     Object.entries(fieldLayer.pinDone || {}).forEach(([id, r]) => { const o = out.pinDone[id]; if (!o || r.at > o.at) out.pinDone[id] = r; });
     Object.entries(fieldLayer.inst || {}).forEach(([id, r]) => { const o = out.inst[id]; if (!o || r.at > o.at) out.inst[id] = r; }); // newest tap wins
     ["decl", "moved"].forEach(m => Object.entries(fieldLayer[m] || {}).forEach(([id, r]) => { const o = out[m][id]; if (!o || r.at > o.at) out[m][id] = r; }));
@@ -10833,7 +11281,7 @@ async function fieldPush() {
       if (p.ghost.devices.length || p.ghost.runs.length || p.ghost.pins.length) out.pages[p.id] = p.ghost;
     });
     if (theirs && theirs.pages) Object.keys(theirs.pages).forEach(id => { if (!out.pages[id] && !pages.some(p => p.id === id)) out.pages[id] = theirs.pages[id]; });
-    fieldLayer.order = out.order; fieldLayer.gone = out.gone; fieldLayer.scales = out.scales; fieldLayer.pinDone = out.pinDone; fieldLayer.inst = out.inst; fieldLayer.decl = out.decl; fieldLayer.moved = out.moved;
+    fieldLayer.order = out.order; fieldLayer.gone = out.gone; fieldLayer.scales = out.scales; fieldLayer.pinDone = out.pinDone; fieldLayer.inst = out.inst; fieldLayer.decl = out.decl; fieldLayer.moved = out.moved; fieldLayer.chk = out.chk; fieldLayer.svc = out.svc;
     const details = b64url({ by: teamWho.slice(0, 30), u: out.savedAt });
     const url = await (window.AJ_TEAM_PUT ? window.AJ_TEAM_PUT(`team/field/${segId(j.id)}/m${details}.json`, new Blob([JSON.stringify(out)], { type: "application/json" }), "application/json")
       : (async () => { blobClient = blobClient || await import("./blob-client.js");
@@ -12153,5 +12601,219 @@ function crewDraw() {
   });
 }
 $("leadGuyAdd").onclick = () => { leadGuys.push({ id: guyId(), name: "New guy", note: "" }); crewDraw(); const all = $("leadGuys").querySelectorAll(".g-nm"); const inp = all[all.length - 1]; if (inp) { inp.focus(); inp.select(); } guysSave(); };
+/* ---------- Directions (Jonathan 2026-12-01: "a direction tab that shows how to use the app") ----------
+   Plain step-by-step help for PMs, foremen and the crew. Each topic says who it's for, and the filter at the top starts
+   on the person's own part (field sign-ins see the field topics first). In a step, {Button name|elementId} is the real
+   button: tapping it closes Directions and flashes that button on the screen. A topic with `needs` is a feature that is
+   still being tested; until its button is in the app the topic shows "Coming soon". */
+const DIR_WHO = [["all", "Everything"], ["office", "Office & PM"], ["field", "Foreman & crew"], ["admin", "Admin"]];
+const DIR_TOPICS = [
+  { t: "Getting around", who: ["office", "field", "admin"], s: [
+    "Open the app's link and sign in with your name and password, then tap <b>Sign in</b>. The office gives you your password. If you forget it, ask your PM or an admin for a new one.",
+    "The buttons across the top are the main menu. On a phone they are under {☰ Menu|phMenu} at the bottom of the screen.",
+    "The drawing is in the middle. The tools, counts and wire are on the right side. On a phone, tap {Tools|phTools} at the bottom to see them, and tap the drawing to put them away.",
+    "To go to another sheet, use the arrows next to the sheet number, or tap {All sheets|railBtn} to see them all. On a phone, tap the sheet name at the bottom.",
+    "To zoom, pinch with two fingers, or roll the mouse wheel. {Full sheet|fullBtn} shows the whole sheet again.",
+    "Tap any symbol on the drawing to see its full name.",
+    "Made a mistake? Tap {Undo|histUndo}.",
+    "Everything saves online by itself a few seconds after each change. The box at the top right says when it's saved. Tap {↻ Refresh|driveStatus} to get everyone's newest changes right now.",
+    "When a bar at the bottom says a new version is ready, tap <b>Update now</b>.",
+  ] },
+  { t: "Open or start a job", who: ["office", "field"], s: [
+    "Tap the {Job|jobBtn} button at the top (on a phone, tap ☰ Menu first). Every job is listed.",
+    "Type in the search box to find a job by name, GC or address, then tap the job to open it.",
+    "To start a new job (office only), tap {New job|newJobBtn}. Type the job name, the customer or GC, the bid date and the address, then tap <b>Start job</b>.",
+    "No internet at the job? Before you go, open the job list and tap <b>Save offline</b> next to the job. It then opens without internet, and your changes save when you are back online.",
+  ] },
+  { t: "Put the plans in and name the sheets", who: ["office"], s: [
+    "Open the job, then tap {Upload plans|uploadBtn}. Pick the PDF of the plans (up to 200 pages).",
+    "Each page becomes a sheet. Type its name in the <b>Sheet name</b> box at the bottom, like E-1 First Floor, and press <b>Enter</b> to go to the next one.",
+    "Faster: tap {Auto-name sheets|lblBtn}, then drag a box around the sheet number in the title block. Every sheet gets named from that spot. Check the list and tap <b>Name sheets</b>.",
+    "To keep a sheet one tap away, go to it and tap {+ Pin this sheet|tabPin}.",
+    "Got an addendum? Go to the old sheet, tap {Replace sheet|replBtn} and pick the new drawing. Your symbols and runs stay.",
+  ] },
+  { t: "Copy a sheet", who: ["office"], needs: "copyBtn", s: [
+    "Go to the sheet you want to copy.",
+    "Open the tools on the right and tap {Copy sheet|copyBtn} (in the Mark up part).",
+    "The copy shows up right after the sheet, named the same with the word copy at the end. It has every symbol, run and the scale.",
+    "Want the drawing with nothing on it? Tap {Copy blank|copyBlankBtn} instead. That copy has no symbols, runs, notes or pins, only the scale.",
+    "Rename it in the <b>Sheet name</b> box at the bottom.",
+    "Made one by mistake? Go to the copy and tap <b>Delete this copy</b>. The original stays.",
+  ] },
+  { t: "Set the scale", who: ["office", "field"], s: [
+    "Every sheet needs a scale before wire and runs can be measured. Do this first on each sheet.",
+    "Tap {Set scale|scaleBtn}.",
+    "Pick the scale written in the title block, like 1/4\" = 1'-0\".",
+    "Or tap <b>Pick two points on the sheet</b>, tap both ends of a dimension you know, and type its length.",
+    "Check <b>Also use this scale on every sheet that doesn't have one yet</b> if all the sheets are the same scale. Then tap <b>Save scale</b>.",
+    "Check it: tap {Measure|measureBtn}, then tap both ends of a wall you know. The length shows on the sheet.",
+  ] },
+  { t: "Place lights, receptacles and other symbols", who: ["office"], s: [
+    "New to it? Tap {▶ Start new estimate|guideBtn}. It walks you through the plans one category at a time, service first, so nothing gets missed.",
+    "Or do it yourself: open the {Toolbox|toolbox} on the right. Tap a category, like Receptacles, to open it.",
+    "Tap the item, like Duplex receptacle. It turns blue.",
+    "Tap the drawing everywhere one goes. Each tap places one symbol, and the number next to the item goes up.",
+    "Tap <b>Done</b> at the top of the drawing when you are finished with that item.",
+    "To remove a symbol, press and hold it (or right-click it) and tap <b>Delete</b>. Or tap {Erase|eraseBtn} and tap the symbol.",
+    "Lots of the same symbol? Tap the item under Counts, then tap {Find symbol|symBtn} and drag a box around one of them. The app circles every match on the sheet. Check them, then tap <b>Add dots</b>.",
+    "A room that repeats, like a hotel or apartment unit? Mark up one, tap {Typical room|roomBtn}, drag a box around it and type how many of that room there are.",
+  ] },
+  { t: "Draw wire runs and circuits", who: ["office"], s: [
+    "Set the scale on the sheet first.",
+    "In the {Toolbox|toolbox}, open <b>Wire</b> and tap the wire, like 12/2 Romex. That starts the next circuit number.",
+    "Tap the drawing at the start of the run, then tap at each turn, from device to device.",
+    "To finish the run, double-tap the last spot, press <b>Enter</b>, or tap <b>Finish run</b>.",
+    "To add more to a circuit you already started, tap that circuit under {Conduit & wire|wireList} and draw again.",
+    "To put a different wire on the same circuit, type the circuit number in the <b>Circuit #</b> box above the wires first. Leave it blank for the next new number.",
+    "Conduit or an underground run: tap {+ Add run|addWireBtn}, pick the conduit, the wire in it and how deep it goes, then draw it the same way. A ditch with nothing in it is {+ Ditch only|addDitchBtn}.",
+    "The footage of each run shows in the list on the right.",
+  ] },
+  { t: "Panels and service", who: ["office"], s: [
+    "In the {Toolbox|toolbox}, open <b>Panels & service</b>.",
+    "Tap the service or panel, then tap the drawing where it goes.",
+    "Sub panels are placed the same way.",
+    "Plans with a panel schedule drawn on them: tap {Read panel|pnlBtn}, pick the panel size, and box the panel name and the TRIP and POLES columns. The breakers get counted for you.",
+  ] },
+  { t: "Pick the service size (PM)", who: ["office"], needs: "svcSel", s: [
+    "The PM picks the service size. Others see it but can't change it.",
+    "Open the {Toolbox|toolbox} and open <b>Panels & service</b>.",
+    "In {Service size|svcSel} at the top, pick 200A underground, 200A overhead, 400A or 600A.",
+    "Under it is what has to be placed: the <b>Meter / service</b> and the <b>Main panel(s)</b>, with how many are placed of how many are needed.",
+    "Tap each one and tap the drawing where it goes. The count turns green when there are enough.",
+  ] },
+  { t: "Make the panel schedule", who: ["office"], s: [
+    "Draw the circuits first (see Draw wire runs and circuits).",
+    "Tap {Panel schedule|psBtn} at the top.",
+    "Every circuit you drew is listed in order. Type a description for each one, like Kitchen counter, or pick one from the ▾ list.",
+    "Check the breaker size and the poles. The app guesses them from the wire size.",
+    "Fill in the panel name, the main breaker and the number of spaces at the top.",
+    "A breaker that isn't on the plan, like a spare? Tap <b>+ Add a line</b>.",
+    "Tap <b>Print or save PDF</b>. It prints on one page to post in the panel door.",
+  ] },
+  { t: "Count sheet, price and proposal", who: ["office"], s: [
+    "Tap {Count sheet|takeoffBtn} at the top. The tabs across the top are the different sheets.",
+    "<b>Residential price</b> is the price of the job from the AJ price list.",
+    "<b>Count sheet</b> is every item and every foot of wire. <b>Supplier sheet</b> is the material list to send to the supply house. <b>Underground sub</b> is the underground work to send for pricing.",
+    "{Price & bid|bidBtn} at the top goes straight to the <b>Bid sheet</b>, with labor hours and the price. <b>Proposal</b> is one tab over.",
+    "Use <b>Copy</b>, <b>Email</b> or <b>Print or save PDF</b> at the bottom to send any of them.",
+    "Tap <b>Done</b> to go back to the drawing.",
+  ] },
+  { t: "Change orders", who: ["office"], s: [
+    "Tap {Change orders|coBtn} at the top, then <b>+ New change order</b>. Type its name.",
+    "Tap <b>Work on it</b> on that change order. Now everything you place or draw is part of the change order. It shows in orange with the CO number. The base bid doesn't change.",
+    "Place the symbols and draw the runs for the extra work.",
+    "Tap {Count sheet|takeoffBtn} to see the change order's own count, bid and proposal.",
+    "Tap <b>Base bid</b> at the top when you are done, to go back to the base bid.",
+  ] },
+  { t: "Field changes: charge or no charge (PM)", who: ["office"], s: [
+    "When the field moves or adds something, it shows MOVED or ADDED on the drawing.",
+    "Tap {Change orders|coBtn}, then <b>Field changes</b>. Everything the field moved or added is listed.",
+    "Pick <b>Charge</b> or <b>No charge</b> for each one. Add a markup % or a flat $ if you want.",
+    "Things the customer didn't want are listed under <b>Not wanted</b>. You can delete them there.",
+    "Tap <b>Change order proposal (PDF)</b> to make the proposal for the customer.",
+  ] },
+  { t: "Mark what's installed", who: ["field"], s: [
+    "Open the job and go to the sheet you are working on.",
+    "Tap {✓ Mark installed|instBtn} in the tools.",
+    "Tap each light, receptacle or run once it's in. It turns green.",
+    "Tapped the wrong one? Tap it again to undo.",
+    "Tap <b>Done</b> at the top of the drawing when finished.",
+    "To see how much is left on the whole job, tap {Installed|instFindBtn}.",
+    "You can also press and hold any symbol and tap <b>✓ Mark installed</b>.",
+  ] },
+  { t: "Something moved, added or not wanted", who: ["field"], s: [
+    "Your marks never change the office's estimate. They show on everyone's screen and go to the PM on the field change order.",
+    "<b>It moved:</b> press and hold the symbol (or right-click it) until the menu opens. Tap <b>Move it</b>, then tap where it really goes. It shows MOVED.",
+    "<b>Something was added:</b> under <b>Counts</b> on the right, tap the item, then tap the drawing where it went. It shows ADDED. To add a run, tap the run type under Conduit & wire and draw it.",
+    "<b>The customer doesn't want it:</b> press and hold the symbol and tap <b>✗ Not wanted (customer)</b>. It gets crossed out. Do the same again to put it back.",
+    "Too busy to see your own marks? {Office mark-ups: faded|officeMkBtn} fades or hides what the office drew.",
+  ] },
+  { t: "Inspection check-off sheet (foreman)", who: ["field", "office"], needs: "chkBtn", s: [
+    "Open the job and tap {Check-off|chkBtn} at the top.",
+    "Tap <b>+ New check-off sheet</b>.",
+    "Pick the inspection you are calling for: <b>RI</b>, <b>SR</b> or <b>Final</b>.",
+    "Go down the list and tap each item as you check it. It saves who checked it and when.",
+    "For parts like a sub panel or a barn, tap <b>On this job</b> or <b>Not on this job</b>.",
+    "Type your name in <b>Tech/Lead</b> at the top.",
+    "When every item is checked, sign in the box with your finger, then tap <b>Sign and send to the office</b>. The sheet locks.",
+    "Tap <b>Print or save PDF</b> for a copy. Only a PM or admin can unlock a signed sheet.",
+  ] },
+  { t: "Pins, notes and questions", who: ["office", "field"], s: [
+    "<b>Pin a spot:</b> tap {📍 Drop pin|pinBtn}, tap the drawing and type what it is, like Stub up here. {Find pins|pinFindBtn} lists every pin. The field turns a pin green once it's laid out.",
+    "<b>Ask about part of a drawing:</b> tap {Highlight & send|sendBtn}, drag a box around it, pick who gets it, type your question and tap <b>Send</b>.",
+    "<b>Ask with a photo:</b> tap {📷 Ask with a photo|askPhotoBtn}, take the picture, circle what you mean, pick who gets it and send.",
+    "Answers come back in {Messages|msgBtn}. Tap a message, type your answer and tap <b>Answer</b>. <b>Show on the drawing</b> takes you to the spot.",
+    "<b>Office notes:</b> {Yellow note|hlYBtn} or {Red note|hlRBtn}, then drag over a note on the plans. {Notes|notesBtn} lists them all.",
+  ] },
+  { t: "Leadership: schedule and price list", who: ["admin"], s: [
+    "Only people with Leadership turned on see the {Leadership|leadBtn} button.",
+    "<b>Schedule</b> tab: tap a job, tap <b>Load hours from the bid</b>, set the start date for each phase, and pick the guys on each phase. Bars with no guys show a red !.",
+    "<b>Crew list</b> tab: add every guy once, then pick them on the jobs.",
+    "<b>Master parts sheet</b> tab: the price list every estimate uses. Change the minutes, labor, material or price of an item. Jobs already bid keep their prices.",
+  ] },
+  { t: "Bid tracker", who: ["office"], s: [
+    "Tap {Bid tracker|trkBtn} at the top to see every job you bid.",
+    "Fill in where you placed and whether you won or lost.",
+  ] },
+  { t: "Admin: people and what they can do", who: ["admin"], s: [
+    "Tap {Admin|meBtn} at the top.",
+    "<b>People</b> tab: tap <b>+ Add a person</b>, type their name, pick their position and give them the password it makes. Tap <b>Edit</b> on a person to change their position or password.",
+    "<b>Positions</b> tab: check what each position can use, like Prices or Mark items installed. Changes reach people within 10 minutes.",
+    "<b>Changes to approve</b> tab: changes the office makes to parts lists and labor wait here for your OK.",
+    "To see the app exactly the way someone else sees it, pick them in <b>View as</b> at the top. Tap <b>Back to me</b> when done.",
+    "PMs: tap {Admin|meBtn} (your name), then <b>My crew</b> to give your foremen and electricians their sign-ins, or <b>Subcontractors</b> to give a sub a sign-in for only their jobs.",
+    "To sign out, tap {Admin|meBtn} (or your name), then <b>Sign out</b>.",
+  ] },
+];
+let dirWho = null, dirAt = 0;
+const dirNeedOk = tp => !tp.needs || !!document.getElementById(tp.needs) || (tp.needs === "svcSel" && typeof SVC_SIZES !== "undefined");
+const dirEsc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// {Name|id} -> a tappable button name; plain text in between is already written as safe HTML above
+const dirStep = s => s.replace(/\{([^|}]+)\|([\w-]+)\}/g, (m, n, id) => `<span role="button" tabindex="0" class="dir-show" data-show="${id}" title="Show me this button">${n}</span>`);
+function dirList() { return DIR_TOPICS.map((tp, i) => ({ tp, i })).filter(x => dirWho === "all" || x.tp.who.includes(dirWho)); }
+function dirDraw() {
+  $("dirWho").replaceChildren(...DIR_WHO.map(([k, n]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = n; b.setAttribute("aria-pressed", k === dirWho); b.onclick = () => { dirWho = k; lsSet("aj-dir-who", k); const L = dirList(); if (!L.some(x => x.i === dirAt) && L.length) dirAt = L[0].i; dirDraw(); }; return b; }));
+  const L = dirList();
+  $("dirNav").innerHTML = L.map(({ tp, i }) => `<button type="button" data-i="${i}" aria-current="${i === dirAt}">${dirEsc(tp.t)}${dirNeedOk(tp) ? "" : ' <small class="dir-soon">coming soon</small>'}</button>`).join("");
+  const tp = DIR_TOPICS[dirAt], soon = !dirNeedOk(tp), who = tp.who.map(k => (DIR_WHO.find(w => w[0] === k) || [])[1]).filter(Boolean).join(", ");
+  $("dirBody").innerHTML = `<h3>${dirEsc(tp.t)}</h3><p class="dir-for">For: ${dirEsc(who)}</p>`
+    + (soon ? '<p class="dir-soon-note">Coming soon. This part is still being tested and isn\'t in the app yet.</p>' : "")
+    + `<ol>${tp.s.map(s => `<li>${dirStep(s)}</li>`).join("")}</ol>`
+    + '<p class="dir-tip">Tip: tap a blue button name above and the app shows you where it is.</p>';
+  const k = L.findIndex(x => x.i === dirAt);
+  $("dirPrev").disabled = k <= 0; $("dirNext").disabled = k < 0 || k >= L.length - 1;
+}
+function dirOpen() {
+  if (!dirWho) dirWho = lsGet("aj-dir-who") || (fieldMode ? "field" : "office");
+  const L = dirList(); if (!L.some(x => x.i === dirAt) && L.length) dirAt = L[0].i;
+  $("dirCard").classList.remove("reading");
+  dirDraw(); $("dirModal").hidden = false;
+}
+function dirGo(i) { dirAt = i; dirDraw(); $("dirCard").classList.add("reading"); $("dirBody").scrollTop = 0; $("dirBody").scrollIntoView({ block: "start" }); }
+$("dirBtn").onclick = dirOpen;
+$("phHelp").onclick = () => { phPanel(null); dirOpen(); };
+$("dirClose").onclick = () => { $("dirModal").hidden = true; };
+$("dirModal").addEventListener("keydown", e => { if (e.key === "Escape") $("dirModal").hidden = true; });
+$("dirBody").onkeydown = e => { if ((e.key === "Enter" || e.key === " ") && e.target.closest("[data-show]")) { e.preventDefault(); e.target.click(); } };
+$("dirBack").onclick = () => $("dirCard").classList.remove("reading");
+$("dirNav").onclick = e => { const b = e.target.closest("[data-i]"); if (b) dirGo(+b.dataset.i); };
+$("dirPrev").onclick = () => { const L = dirList(), k = L.findIndex(x => x.i === dirAt); if (k > 0) dirGo(L[k - 1].i); };
+$("dirNext").onclick = () => { const L = dirList(), k = L.findIndex(x => x.i === dirAt); if (k >= 0 && k < L.length - 1) dirGo(L[k + 1].i); };
+// "show me": close Directions, open the part of the screen the button is in, and flash it
+$("dirBody").onclick = e => {
+  const b = e.target.closest("[data-show]"); if (!b) return;
+  const el = document.getElementById(b.dataset.show);
+  $("dirModal").hidden = true;
+  if (!el) { toast("That isn't in the app yet."); return; }
+  if (isPhone()) phPanel(el.closest(".runs") ? "tools" : el.closest(".toolbar") ? "menu" : el.closest(".rail") ? "sheets" : null);
+  const sec = el.closest(".psec.folded"); if (sec) { const h = sec.querySelector(":scope > h2, :scope > .sec-head > h2"); if (h) h.click(); }
+  const det = el.closest("details"); if (det) det.open = true;
+  requestAnimationFrame(() => {
+    if (!el.offsetParent && el.getClientRects().length === 0) { toast("That button isn't on your screen. Your sign-in may not have it. Ask the office if you need it."); return; }
+    el.scrollIntoView({ block: el.offsetHeight > innerHeight / 2 ? "start" : "center", inline: "nearest", behavior: "smooth" });
+    el.classList.remove("dir-flash"); void el.offsetWidth; el.classList.add("dir-flash");
+    setTimeout(() => el.classList.remove("dir-flash"), 4200);
+  });
+};
 </script>
 </body></html>
