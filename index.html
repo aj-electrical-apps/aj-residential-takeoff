@@ -1185,7 +1185,7 @@ tr.ld-pedit > td { background: var(--panel, rgba(0,0,0,.03)); padding: 6px 10px 
 
 <div class="app">
   <header class="toolbar" role="toolbar" aria-label="Main toolbar">
-    <div class="brand"><svg class="brand-logo" viewBox="0 0 680 540" aria-hidden="true"><path fill="#3a62c8" d="M210,18 L300,18 L365,152 L243,152 L184,312 L150,328 L222,328 L140,526 L22,526 Z"/><path fill="#1c2233" d="M372,162 L514,524 L456,524 L426,442 L212,442 L347,265 L293,265 Z"/><path fill="#3a62c8" d="M545,40 L640,40 L640,410 C640,480 590,525 520,525 L514,525 L490,462 C527,458 545,440 545,400 Z"/></svg>AJ Residential <small>Takeoff · v41<span id="brandPos"></span></small></div>
+    <div class="brand"><svg class="brand-logo" viewBox="0 0 680 540" aria-hidden="true"><path fill="#3a62c8" d="M210,18 L300,18 L365,152 L243,152 L184,312 L150,328 L222,328 L140,526 L22,526 Z"/><path fill="#1c2233" d="M372,162 L514,524 L456,524 L426,442 L212,442 L347,265 L293,265 Z"/><path fill="#3a62c8" d="M545,40 L640,40 L640,410 C640,480 590,525 520,525 L514,525 L490,462 C527,458 545,440 545,400 Z"/></svg>AJ Residential <small>Takeoff · v42<span id="brandPos"></span></small></div>
     <button class="btn sm look-btn" id="lookBtn" type="button" title="Switch between the new look and the classic look. Nothing else changes.">Classic look</button>
     <button class="btn sm look-btn" id="meBtn" type="button" hidden title="Who is signed in, sign out, and the Admin page">Admin</button>
     <button class="btn sm look-btn" id="leadBtn" type="button" hidden title="Leadership: job schedule and the master parts sheet">Leadership</button>
@@ -12846,6 +12846,16 @@ const DIR_TOPICS = [
     "To remove a symbol, press and hold it (or right-click it) and tap <b>Delete</b>. Or tap {Erase|eraseBtn} and tap the symbol.",
     "Lots of the same symbol? Tap the item under Counts, then tap {Find symbol|symBtn} and drag a box around one of them. The app circles every match on the sheet. Check them, then tap <b>Add dots</b>.",
     "A room that repeats, like a hotel or apartment unit? Mark up one, tap {Typical room|roomBtn}, drag a box around it and type how many of that room there are.",
+  ] },
+  { t: "Turn, line up and lay out a grid of symbols", who: ["office"], s: [
+    "<b>Turn a symbol:</b> right-click it (or press and hold it). On the <b>Turn it</b> row, tap <b>⟳ 90°</b>, <b>⟳ 45°</b> or <b>⟲ 90°</b>. Keep tapping to turn it more. On a keyboard, click it and press <b>R</b> (Shift+R turns it back).",
+    "<b>Snap in line:</b> at {Full sheet|fullBtn}, a symbol you place or drag near another one jumps into line with it, level or straight above or below, and an orange dashed line shows what it lined up with.",
+    "To put a symbol exactly where you tap with no snapping, zoom in first (a corner zoom or closer).",
+    "<b>Line up a group:</b> drag a box around two or more symbols, right-click one of them, and tap <b>Line up in a row</b>, <b>Line up in a column</b> or <b>Space them out evenly</b>.",
+    "<b>Grid of lights from the Toolbox:</b> in the {Toolbox|toolbox}, right-click the light (like 6\" Can Light). A see-through grid of 6 shows up in the middle of the screen.",
+    "<b>Grid from a light already on the plan:</b> right-click the light and tap <b>▦ Lay out a grid</b>. The grid shows up next to it.",
+    "Use <b>+</b> and <b>−</b> next to <b>Across</b> and <b>Down</b> to set how many. Drag an orange corner circle to stretch or shrink it, and drag inside the box to move it.",
+    "Tap <b>Place them</b> to drop them all, or <b>Cancel</b>. One {Undo|histUndo} takes the whole grid back off.",
   ] },
   { t: "Draw wire runs and circuits", who: ["office"], s: [
     "Set the scale on the sheet first.",
