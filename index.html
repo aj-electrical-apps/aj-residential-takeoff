@@ -7019,7 +7019,7 @@ function setTool(t, dev) {
   if (fieldMode && t === "measure" && !p.ftPerPx && !can("scale")) return toast("This sheet has no scale set yet, so it can't be measured.");
   if ((t === "measure" || t === "run") && !p.ftPerPx) { openScale(t); return; }
   if (t && tool === t && t !== "calibrate" && (t !== "place" || placeType === dev)) t = null; // clicking the active tool turns it off
-  tool = t; draft = []; hover = null; placed = []; hoverDev = null; contRun = null;
+  tool = t; draft = []; hover = null; placed = []; hoverDev = null; contRun = null; gridArm = false;
   if (t && t !== "run") runType = null;
   if (t) { sel.clear(); renderSel(); }
   placeType = t === "place" ? dev : null;
@@ -7044,8 +7044,10 @@ function updateHint() {
   const live = draft.length && hover ? [...draft, hover] : draft;
   if (tool === "place") {
     const d = devInfo(placeType);
-    t.innerHTML = `Placing <b></b>. Click the sheet to drop one. Zoomed out, it snaps in line with the symbols around it. Zoom in to put it exactly where you click. <b>${countOn(p, d.id)}</b> on this sheet. Right-click one to turn it or delete it.`;
+    const gb = fieldMode ? "" : ` <button class="btn sm${gridArm ? " primary" : ""}" type="button" id="gridArmBtn" aria-pressed="${gridArm}">▦ ${gridArm ? "Grid: click where it starts" : "Place a grid of these"}</button>`;
+    t.innerHTML = gridArm ? `Grid of <b></b>: click the sheet where the first one goes (top left of the grid).${gb}` : `Placing <b></b>. Click the sheet to drop one. Zoomed out, it snaps in line with the symbols around it. Zoom in to put it exactly where you click. <b>${countOn(p, d.id)}</b> on this sheet. Right-click one to turn it or delete it.${gb}`;
     t.querySelector("b").textContent = nameOf(d);
+    if ($("gridArmBtn")) $("gridArmBtn").onclick = () => { gridArm = !gridArm; updateHint(); };
   } else if (tool === "erase") t.textContent = "Click a symbol, a pin, or inside a yellow or red note box, to remove it.";
   else if (tool === "install") { const c = instCount(p); t.innerHTML = `Tap a light, receptacle or run once it's in to turn it green. Tap again to undo. <b></b>`; t.querySelector("b").textContent = c.all ? `${c.left} of ${c.all} left on this sheet.` : "Nothing on this sheet to mark."; }
   else if (tool === "pin") t.textContent = "Click the spot on the drawing, then pick what it is. Click any pin to change it or mark it done in the field.";
@@ -7204,6 +7206,7 @@ $("overlay").addEventListener("click", e => {
   if (tool === "place") {
     if (e.detail > 1) return; // second click of a double-click deletes instead (dblclick below)
     if (!e.altKey) { const s = snapTo(p, q); q[0] = s.q[0]; q[1] = s.q[1]; }
+    if (gridArm && !fieldMode) return gridStart({ t: placeType, x: q[0], y: q[1] }, true);
     const v = { t: placeType, x: q[0], y: q[1], ...(coScope ? { co: coScope } : {}) };
     if (fieldMode) { // the field's marks go in its own layer, never the estimate
       const gv = { id: uid(), t: placeType, x: Math.round(q[0]), y: Math.round(q[1]), by: teamWho, at: Date.now() };
@@ -7427,17 +7430,18 @@ $("ctxSpace").onclick = () => { lineUpSel("space"); closeCtx(); };
    the corner in and out to adjust the layout then place it"). Right-click a symbol, "Lay out a grid": a see-through grid of
    that symbol shows next to it; + / − set how many across and down, the orange corners stretch it, dragging inside moves it,
    and "Place them" drops them all as one undo step. gridDraft = { pg, t, rot, cols, rows, x0, y0, x1, y1 } (centers of the corner symbols). */
-let gridDraft = null, gridDrag = null;
+let gridDraft = null, gridDrag = null, gridArm = false; // gridArm: "Place a grid of these" picked in the placing bar, the next click starts the grid
 function gridPts(g) {
   const out = [];
   for (let i = 0; i < g.rows; i++) for (let j = 0; j < g.cols; j++)
     out.push([g.cols > 1 ? g.x0 + (g.x1 - g.x0) * j / (g.cols - 1) : (g.x0 + g.x1) / 2, g.rows > 1 ? g.y0 + (g.y1 - g.y0) * i / (g.rows - 1) : (g.y0 + g.y1) / 2]);
   return out;
 }
-function gridStart(v) {
+function gridStart(v, here) {
   const p = pages[current], d = devInfo(v.t); if (!p || !d || fieldMode) return;
   const gap = p.ftPerPx ? 8 / p.ftPerPx : devR(p, d) * 8; // 8 ft apart when the sheet has a scale
-  const cols = 3, rows = 2, x0 = v.x + gap, y0 = v.y;
+  const cols = 3, rows = 2, x0 = here ? v.x : v.x + gap, y0 = v.y;
+  gridArm = false;
   gridDraft = { pg: p.id, t: v.t, rot: v.rot || 0, cols, rows, x0, y0, x1: x0 + gap * (cols - 1), y1: y0 + gap * (rows - 1) };
   if (tool) setTool(null);
   sel.clear(); renderSel(); gridShow(); drawOverlay();
@@ -7471,6 +7475,16 @@ $("gridPlace").onclick = () => {
   gridEnd(); renderCounts(); updateHint();
   setSel(add); toast(`Placed ${add.length}. Undo takes them all back off.`);
 };
+// right-click a symbol in the toolbox: place it as a grid (Jonathan 2026-12-07). A left click still places one at a time.
+document.addEventListener("contextmenu", e => {
+  const b = e.target.closest && e.target.closest("button[data-resdev]"); if (!b) return;
+  e.preventDefault();
+  if (fieldMode || !pages[current]) return;
+  if (!(tool === "place" && placeType === b.dataset.resdev)) b.onclick();
+  if (tool !== "place") return;
+  gridArm = true; updateHint();
+  toast("Grid: click the sheet where the first one goes. Then stretch it by its orange corner and click Place them.");
+});
 $("ctxGrid").onclick = () => { const v = ctxTarget; closeCtx(); if (v && "t" in v) gridStart(v); };
 function drawGrid(g0, p) {
   const g = gridDraft; if (!g || g.pg !== p.id) return;
