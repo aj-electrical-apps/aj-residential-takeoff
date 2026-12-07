@@ -1185,7 +1185,7 @@ tr.ld-pedit > td { background: var(--panel, rgba(0,0,0,.03)); padding: 6px 10px 
 
 <div class="app">
   <header class="toolbar" role="toolbar" aria-label="Main toolbar">
-    <div class="brand"><svg class="brand-logo" viewBox="0 0 680 540" aria-hidden="true"><path fill="#3a62c8" d="M210,18 L300,18 L365,152 L243,152 L184,312 L150,328 L222,328 L140,526 L22,526 Z"/><path fill="#1c2233" d="M372,162 L514,524 L456,524 L426,442 L212,442 L347,265 L293,265 Z"/><path fill="#3a62c8" d="M545,40 L640,40 L640,410 C640,480 590,525 520,525 L514,525 L490,462 C527,458 545,440 545,400 Z"/></svg>AJ Residential <small>Takeoff · v40<span id="brandPos"></span></small></div>
+    <div class="brand"><svg class="brand-logo" viewBox="0 0 680 540" aria-hidden="true"><path fill="#3a62c8" d="M210,18 L300,18 L365,152 L243,152 L184,312 L150,328 L222,328 L140,526 L22,526 Z"/><path fill="#1c2233" d="M372,162 L514,524 L456,524 L426,442 L212,442 L347,265 L293,265 Z"/><path fill="#3a62c8" d="M545,40 L640,40 L640,410 C640,480 590,525 520,525 L514,525 L490,462 C527,458 545,440 545,400 Z"/></svg>AJ Residential <small>Takeoff · v41<span id="brandPos"></span></small></div>
     <button class="btn sm look-btn" id="lookBtn" type="button" title="Switch between the new look and the classic look. Nothing else changes.">Classic look</button>
     <button class="btn sm look-btn" id="meBtn" type="button" hidden title="Who is signed in, sign out, and the Admin page">Admin</button>
     <button class="btn sm look-btn" id="leadBtn" type="button" hidden title="Leadership: job schedule and the master parts sheet">Leadership</button>
@@ -7480,10 +7480,13 @@ document.addEventListener("contextmenu", e => {
   const b = e.target.closest && e.target.closest("button[data-resdev]"); if (!b) return;
   e.preventDefault();
   if (fieldMode || !pages[current]) return;
-  if (!(tool === "place" && placeType === b.dataset.resdev)) b.onclick();
-  if (tool !== "place") return;
-  gridArm = true; updateHint();
-  toast("Grid: click the sheet where the first one goes. Then stretch it by its orange corner and click Place them.");
+  // the grid shows up right away in the middle of what's on screen (Jonathan 2026-12-07: nothing seemed to happen when it waited for a click)
+  const st = $("stage").getBoundingClientRect(), o = $("overlay").getBoundingClientRect(), img = $("sheetImg");
+  const cx = Math.max(o.left, Math.min(o.right, st.left + st.width / 2)), cy = Math.max(o.top, Math.min(o.bottom, st.top + st.height / 2));
+  const at = imgPoint({ clientX: cx, clientY: cy }), p = pages[current], d = devInfo(b.dataset.resdev); if (!d) return;
+  const gap = p.ftPerPx ? 8 / p.ftPerPx : devR(p, d) * 8;
+  gridStart({ t: b.dataset.resdev, x: at[0] - gap, y: at[1] - gap / 2 }, true);
+  toast("Drag the orange corner to stretch it, drag inside to move it, then click Place them.");
 });
 $("ctxGrid").onclick = () => { const v = ctxTarget; closeCtx(); if (v && "t" in v) gridStart(v); };
 function drawGrid(g0, p) {
