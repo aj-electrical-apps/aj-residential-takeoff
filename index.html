@@ -7661,7 +7661,8 @@ $("sheet").addEventListener("pointermove", e => {
 });
 $("sheet").addEventListener("pointerup", e => {
   const b = boxDrag; boxDrag = null;
-  if (snapGuide) { snapGuide = null; drawOverlay(); }
+  // only after a drag: redrawing on a plain click would swap out the element under the mouse and the browser drops the click (placing needed 2 clicks)
+  if (snapGuide && b && b.moving) { snapGuide = null; drawOverlay(); }
   if (!b || e.pointerId !== b.id) return;
   if (longPressed) { longPressed = false; return; } // press-and-hold opened the menu instead
   const p = pages[current];
