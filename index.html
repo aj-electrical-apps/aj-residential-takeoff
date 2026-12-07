@@ -1185,7 +1185,7 @@ tr.ld-pedit > td { background: var(--panel, rgba(0,0,0,.03)); padding: 6px 10px 
 
 <div class="app">
   <header class="toolbar" role="toolbar" aria-label="Main toolbar">
-    <div class="brand"><svg class="brand-logo" viewBox="0 0 680 540" aria-hidden="true"><path fill="#3a62c8" d="M210,18 L300,18 L365,152 L243,152 L184,312 L150,328 L222,328 L140,526 L22,526 Z"/><path fill="#1c2233" d="M372,162 L514,524 L456,524 L426,442 L212,442 L347,265 L293,265 Z"/><path fill="#3a62c8" d="M545,40 L640,40 L640,410 C640,480 590,525 520,525 L514,525 L490,462 C527,458 545,440 545,400 Z"/></svg>AJ Residential <small>Takeoff · v39<span id="brandPos"></span></small></div>
+    <div class="brand"><svg class="brand-logo" viewBox="0 0 680 540" aria-hidden="true"><path fill="#3a62c8" d="M210,18 L300,18 L365,152 L243,152 L184,312 L150,328 L222,328 L140,526 L22,526 Z"/><path fill="#1c2233" d="M372,162 L514,524 L456,524 L426,442 L212,442 L347,265 L293,265 Z"/><path fill="#3a62c8" d="M545,40 L640,40 L640,410 C640,480 590,525 520,525 L514,525 L490,462 C527,458 545,440 545,400 Z"/></svg>AJ Residential <small>Takeoff · v40<span id="brandPos"></span></small></div>
     <button class="btn sm look-btn" id="lookBtn" type="button" title="Switch between the new look and the classic look. Nothing else changes.">Classic look</button>
     <button class="btn sm look-btn" id="meBtn" type="button" hidden title="Who is signed in, sign out, and the Admin page">Admin</button>
     <button class="btn sm look-btn" id="leadBtn" type="button" hidden title="Leadership: job schedule and the master parts sheet">Leadership</button>
@@ -7044,7 +7044,7 @@ function updateHint() {
   const live = draft.length && hover ? [...draft, hover] : draft;
   if (tool === "place") {
     const d = devInfo(placeType);
-    t.innerHTML = `Placing <b></b>. Click the sheet to drop one. It snaps in line with the symbols around it (hold Alt to drop it freely). <b>${countOn(p, d.id)}</b> on this sheet. Right-click one to turn it or delete it.`;
+    t.innerHTML = `Placing <b></b>. Click the sheet to drop one. Zoomed out, it snaps in line with the symbols around it. Zoom in to put it exactly where you click. <b>${countOn(p, d.id)}</b> on this sheet. Right-click one to turn it or delete it.`;
     t.querySelector("b").textContent = nameOf(d);
   } else if (tool === "erase") t.textContent = "Click a symbol, a pin, or inside a yellow or red note box, to remove it.";
   else if (tool === "install") { const c = instCount(p); t.innerHTML = `Tap a light, receptacle or run once it's in to turn it green. Tap again to undo. <b></b>`; t.querySelector("b").textContent = c.all ? `${c.left} of ${c.all} left on this sheet.` : "Nothing on this sheet to mark."; }
@@ -7515,9 +7515,12 @@ $("sheet").addEventListener("pointermove", e => {
 ["pointerup", "pointercancel"].forEach(t => $("sheet").addEventListener(t, e => { if (gridDrag && e.pointerId === gridDrag.id) { e.stopImmediatePropagation(); gridDrag = null; snapGuide = null; drawOverlay(); } }, true));
 
 /* Snap to line up: while you drag or place a symbol, it jumps into line with any other symbol that is nearly level with it
-   or nearly straight above/below it, and an orange dashed guide shows what it lined up with. Hold Alt to place it freely. */
+   or nearly straight above/below it, and an orange dashed guide shows what it lined up with. Only when zoomed out (snapOn); Alt also skips it. */
 let snapGuide = null;
+// only when zoomed out (full sheet, up to 1.5x): zoomed in, a symbol goes exactly where you put it (Jonathan 2026-12-07)
+const snapOn = () => !fit || k / fit.s <= 1.5;
 function snapTo(p, q, skip) {
+  if (!snapOn()) return { q: [q[0], q[1]], guide: null };
   const T = 9 / k, pts = [];
   p.devices.forEach(v => { if (!skip || !skip.has(v)) pts.push(posD(p, v)); });
   if (p.ghost) p.ghost.devices.forEach(v => { if (!skip || !skip.has(v)) pts.push([v.x, v.y]); });
