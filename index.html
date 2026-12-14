@@ -1190,7 +1190,7 @@ tr.ld-pedit > td { background: var(--panel, rgba(0,0,0,.03)); padding: 6px 10px 
 
 <div class="app">
   <header class="toolbar" role="toolbar" aria-label="Main toolbar">
-    <div class="brand"><svg class="brand-logo" viewBox="0 0 680 540" aria-hidden="true"><path fill="#3a62c8" d="M210,18 L300,18 L365,152 L243,152 L184,312 L150,328 L222,328 L140,526 L22,526 Z"/><path fill="#1c2233" d="M372,162 L514,524 L456,524 L426,442 L212,442 L347,265 L293,265 Z"/><path fill="#3a62c8" d="M545,40 L640,40 L640,410 C640,480 590,525 520,525 L514,525 L490,462 C527,458 545,440 545,400 Z"/></svg>AJ Residential <small>Takeoff · v43<span id="brandPos"></span></small></div>
+    <div class="brand"><svg class="brand-logo" viewBox="0 0 680 540" aria-hidden="true"><path fill="#3a62c8" d="M210,18 L300,18 L365,152 L243,152 L184,312 L150,328 L222,328 L140,526 L22,526 Z"/><path fill="#1c2233" d="M372,162 L514,524 L456,524 L426,442 L212,442 L347,265 L293,265 Z"/><path fill="#3a62c8" d="M545,40 L640,40 L640,410 C640,480 590,525 520,525 L514,525 L490,462 C527,458 545,440 545,400 Z"/></svg>AJ Residential <small>Takeoff · v44<span id="brandPos"></span></small></div>
     <button class="btn sm look-btn" id="lookBtn" type="button" title="Switch between the new look and the classic look. Nothing else changes.">Classic look</button>
     <button class="btn sm look-btn" id="meBtn" type="button" hidden title="Who is signed in, sign out, and the Admin page">Admin</button>
     <button class="btn sm look-btn" id="leadBtn" type="button" hidden title="Leadership: job schedule and the master parts sheet">Leadership</button>
@@ -6130,12 +6130,12 @@ async function sheetPdfMake(p, how) {
   busy("Making the PDF…", .3, nm);
   const JsPDF = await loadJsPdf();
   const pg = how === "clean" ? { ...p, devices: [], runs: [], hl: [], pins: [] } : how === "nohl" ? { ...p, hl: [] } : p;
-  const c = await sheetCanvas(pg);
+  const c = await sheetCanvas(pg, null, true);
   busy("Making the PDF…", .8, nm);
   const dpi = (p.pxPerInch || 150) * c.width / (c.srcW || c.width), w = c.width / dpi * 72, h = c.height / dpi * 72, o = w > h ? "l" : "p";
   const doc = new JsPDF({ orientation: o, unit: "pt", format: [w, h], compress: true });
   doc.addImage(c.toDataURL("image/jpeg", .88), "JPEG", 0, 0, w, h); c.width = c.height = 0;
-  if (how !== "clean") { doc.setFontSize(Math.max(8, w / 120)); doc.setTextColor(60); doc.text(`${job ? job.name + " · " : ""}${nm} · ${word} · AJ Electrical`, w - 12, h - 10, { align: "right" }); }
+  if (how !== "clean") { doc.setFontSize(Math.max(8, w / 120)); doc.setTextColor(60); doc.text(`${job ? job.name + " · " : ""}${nm} · ${word} · AJ Electrical`, w - 12, h - 10, { align: "right" }); await pdfCountsPages(doc, pg, `${job ? job.name + " · " : ""}${nm}`); }
   busy(null, null);
   return new File([doc.output("blob")], safeName(`${job ? job.name + " - " : ""}${nm} - ${word}`) + ".pdf", { type: "application/pdf" });
 }
@@ -9731,7 +9731,36 @@ function drawShape(x, d, cx, cy, rr, rot) {
   }
   x.fillStyle = d.color; x.fill(); x.lineWidth = rr / 5; x.strokeStyle = "#1d2731"; x.stroke();
 }
-async function sheetCanvas(pg, only) { // only: draw just the runs it passes, nothing else
+// what is on a sheet: one row per symbol type (count) and per wire type (length)
+function sheetLegendRows(pg, only) {
+  const rows = [];
+  const seen = new Map(); (only ? [] : pg.devices).forEach(v => seen.set(v.t, (seen.get(v.t) || 0) + 1));
+  seen.forEach((n, t) => { const d = devInfo(t); if (d) rows.push({ d, text: `${n} × ${nameOf(d)}` }); });
+  const byType = new Map(); pg.runs.filter(r => !only || only(r)).forEach(r => byType.set(r.typeId || null, (byType.get(r.typeId || null) || 0) + r.px));
+  byType.forEach((px, id) => { const w = wireOf(id); rows.push({ line: w ? w.color : "#0b6fb8", text: `${pg.ftPerPx ? fmtLF(px * pg.ftPerPx) : "Not to scale"} · ${w ? wireLabel(w) : "Run, no type"}` }); });
+  return rows;
+}
+/* v44 (Jonathan 2026-12-14: "the counts on the front screen need to move to a separate page"): in a PDF the counts box
+   no longer covers the drawing. Each marked-up sheet is followed by a letter page listing its counts and wire. */
+async function pdfCountsPages(doc, pg, title) {
+  const rows = sheetLegendRows(pg); if (!rows.length) return;
+  const S = 2, W = 612 * S, H = 792 * S, M = 50 * S, lh = 22 * S, per = Math.floor((H - M * 2 - 40 * S) / lh);
+  for (let k = 0; k < rows.length; k += per) {
+    const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+    x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); x.fillStyle = "#111"; x.textBaseline = "middle";
+    x.font = `700 ${15 * S}px sans-serif`; x.fillText(`Counts · ${title}${k ? " (continued)" : ""}`, M, M);
+    x.font = `${11 * S}px sans-serif`;
+    rows.slice(k, k + per).forEach((rw, j) => {
+      const cy = M + 34 * S + lh * j;
+      if (rw.d) drawShape(x, rw.d, M + 9 * S, cy, 7 * S);
+      else { x.strokeStyle = rw.line; x.lineWidth = 3 * S; x.beginPath(); x.moveTo(M, cy); x.lineTo(M + 20 * S, cy); x.stroke(); }
+      x.fillStyle = "#111"; x.fillText(rw.text, M + 30 * S, cy, W - M * 2 - 30 * S);
+    });
+    doc.addPage([612, 792], "p");
+    doc.addImage(c.toDataURL("image/jpeg", .9), "JPEG", 0, 0, 612, 792); c.width = c.height = 0;
+  }
+}
+async function sheetCanvas(pg, only, noLegend) { // only: draw just the runs it passes, nothing else; noLegend: no counts box on the drawing
   const img = await createImageBitmap(pg.blob);
   const sc = Math.min(1, 6000 / Math.max(img.width, img.height));
   const W = Math.round(img.width * sc), H = Math.round(img.height * sc), c = document.createElement("canvas");
@@ -9762,11 +9791,7 @@ async function sheetCanvas(pg, only) { // only: draw just the runs it passes, no
   });
   x.restore();
   // legend in the bottom-left corner: what is on this sheet
-  const rows = [];
-  const seen = new Map(); (only ? [] : pg.devices).forEach(v => seen.set(v.t, (seen.get(v.t) || 0) + 1));
-  seen.forEach((n, t) => { const d = devInfo(t); if (d) rows.push({ d, text: `${n} × ${nameOf(d)}` }); });
-  const byType = new Map(); pg.runs.filter(r => !only || only(r)).forEach(r => byType.set(r.typeId || null, (byType.get(r.typeId || null) || 0) + r.px));
-  byType.forEach((px, id) => { const w = wireOf(id); rows.push({ line: w ? w.color : "#0b6fb8", text: `${pg.ftPerPx ? fmtLF(px * pg.ftPerPx) : "Not to scale"} · ${w ? wireLabel(w) : "Run, no type"}` }); });
+  const rows = noLegend ? [] : sheetLegendRows(pg, only);
   if (rows.length) {
     const f = Math.max(12, Math.round(Math.max(W, H) / 150)), lh = f * 1.5, pad = f * .8;
     x.font = `${f}px sans-serif`;
@@ -9789,7 +9814,7 @@ async function makePdf() {
   let doc = null;
   for (let i = 0; i < list.length; i++) {
     busy("Making the PDF…", i / (list.length + 1), `Sheet ${i + 1} of ${list.length}`);
-    const pg = list[i], c = await sheetCanvas(pg);
+    const pg = list[i], c = await sheetCanvas(pg, null, true);
     const dpi = (pg.pxPerInch || 150) * c.width / (c.srcW || c.width);
     const w = c.width / dpi * 72, h = c.height / dpi * 72, o = w > h ? "l" : "p";
     if (!doc) doc = new JsPDF({ orientation: o, unit: "pt", format: [w, h], compress: true });
@@ -9797,6 +9822,7 @@ async function makePdf() {
     doc.addImage(c.toDataURL("image/jpeg", .82), "JPEG", 0, 0, w, h); c.width = c.height = 0;
     doc.setFontSize(Math.max(8, w / 120)); doc.setTextColor(60);
     doc.text(`${job ? job.name : "Example job"} · ${pg.name || "Sheet " + (i + 1)} · AJ Electrical`, w - 12, h - 10, { align: "right" });
+    await pdfCountsPages(doc, pg, `${job ? job.name : "Example job"} · ${pg.name || "Sheet " + (i + 1)}`);
   }
   // notes pages: every highlight with its picture and typed note
   const notes = allNotes();
@@ -12947,6 +12973,7 @@ const DIR_TOPICS = [
     "Pick <b>PDF with all mark-ups</b> to get the sheet with every symbol, run, highlight and pin on it.",
     "Pick <b>PDF with mark-ups, no highlights</b> to leave off the yellow and red highlight boxes.",
     "Pick <b>PDF of the clean drawing</b> for the plain drawing with nothing on it.",
+    "In a marked-up PDF the counts and wire lengths are on their own page right after the drawing, so nothing covers the plan.",
     "The same menu can move a sheet up or down the list, or rename it.",
   ] },
   { t: "Set the scale", who: ["office", "field"], s: [
