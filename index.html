@@ -1190,7 +1190,7 @@ tr.ld-pedit > td { background: var(--panel, rgba(0,0,0,.03)); padding: 6px 10px 
 
 <div class="app">
   <header class="toolbar" role="toolbar" aria-label="Main toolbar">
-    <div class="brand"><svg class="brand-logo" viewBox="0 0 680 540" aria-hidden="true"><path fill="#3a62c8" d="M210,18 L300,18 L365,152 L243,152 L184,312 L150,328 L222,328 L140,526 L22,526 Z"/><path fill="#1c2233" d="M372,162 L514,524 L456,524 L426,442 L212,442 L347,265 L293,265 Z"/><path fill="#3a62c8" d="M545,40 L640,40 L640,410 C640,480 590,525 520,525 L514,525 L490,462 C527,458 545,440 545,400 Z"/></svg>AJ Residential <small>Takeoff · v44<span id="brandPos"></span></small></div>
+    <div class="brand"><svg class="brand-logo" viewBox="0 0 680 540" aria-hidden="true"><path fill="#3a62c8" d="M210,18 L300,18 L365,152 L243,152 L184,312 L150,328 L222,328 L140,526 L22,526 Z"/><path fill="#1c2233" d="M372,162 L514,524 L456,524 L426,442 L212,442 L347,265 L293,265 Z"/><path fill="#3a62c8" d="M545,40 L640,40 L640,410 C640,480 590,525 520,525 L514,525 L490,462 C527,458 545,440 545,400 Z"/></svg>AJ Residential <small>Takeoff · v45<span id="brandPos"></span></small></div>
     <button class="btn sm look-btn" id="lookBtn" type="button" title="Switch between the new look and the classic look. Nothing else changes.">Classic look</button>
     <button class="btn sm look-btn" id="meBtn" type="button" hidden title="Who is signed in, sign out, and the Admin page">Admin</button>
     <button class="btn sm look-btn" id="leadBtn" type="button" hidden title="Leadership: job schedule and the master parts sheet">Leadership</button>
@@ -1539,6 +1539,7 @@ tr.ld-pedit > td { background: var(--panel, rgba(0,0,0,.03)); padding: 6px 10px 
     <p class="hint">What would you like to do?</p>
     <div class="file-acts">
       <button class="btn primary" type="button" id="startNew">New job<small>Name it, then upload the plans</small></button>
+      <button class="btn dz-office" type="button" id="startDraw">🏠 Draw a house from scratch<small>No plans? Type the house size, then draw the rooms, doors and windows</small></button>
       <button class="btn" type="button" id="startOpenFile">Open a job file…<small>A job you saved to Google Drive or got by email</small></button>
     </div>
     <p class="sub-h" id="startRecentHead" hidden>Open an existing job on this device</p>
@@ -2297,7 +2298,7 @@ function db() {
 async function store(fn, name = "pages") {
   try { const d = await db(); const tx = d.transaction(name, "readwrite"); fn(tx.objectStore(name)); await new Promise(r => { tx.oncomplete = tx.onerror = tx.onabort = r; }); } catch (e) {}
 }
-const meta = p => ({ fileId: p.fileId || null, name: p.name, zoom: p.zoom, pxPerInch: p.pxPerInch || null, ftPerPx: p.ftPerPx || null, scaleLabel: p.scaleLabel || "", runs: p.runs, devices: p.devices, hl: p.hl || [], pins: p.pins || [], rooms: p.rooms || [], add: p.add || "", prevAdd: p.prevAdd || "", cloud: p.cloud || null, copyOf: p.copyOf || null });
+const meta = p => ({ fileId: p.fileId || null, name: p.name, zoom: p.zoom, pxPerInch: p.pxPerInch || null, ftPerPx: p.ftPerPx || null, scaleLabel: p.scaleLabel || "", runs: p.runs, devices: p.devices, hl: p.hl || [], pins: p.pins || [], rooms: p.rooms || [], add: p.add || "", prevAdd: p.prevAdd || "", cloud: p.cloud || null, copyOf: p.copyOf || null, design: p.design || null });
 // vec = that sheet's own one-page PDF, so zooming in draws it sharp (v136)
 const savePage = (p, i) => p.example ? null : (scheduleSync(), store(s => s.put({ id: p.id, jobId: job.id, order: i, blob: p.blob, thumb: p.thumb || null, words: p.words || null, prevBlob: p.prevBlob || null, vec: p.vec || null, ...meta(p) })));
 const saveMeta = (p, quiet) => p.example ? null : (quiet || scheduleSync(), store(s => { const g = s.get(p.id); g.onsuccess = () => g.result && s.put({ ...g.result, ...meta(p) }); }));
@@ -2315,7 +2316,7 @@ async function loadSaved(jobId) {
   try {
     const all = await pagesOf(jobId);
     return all.sort((a, b) => a.order - b.order).map(r => ({ id: r.id, name: r.name || "", zoom: r.zoom || "FULL", blob: r.blob, url: URL.createObjectURL(r.blob), thumb: r.thumb || null, thumbUrl: r.thumb ? URL.createObjectURL(r.thumb) : null,
-      pxPerInch: r.pxPerInch || null, ftPerPx: r.ftPerPx || null, scaleLabel: r.scaleLabel || "", runs: r.runs || [], devices: r.devices || [], hl: r.hl || [], pins: r.pins || [], rooms: r.rooms || [], fileId: r.fileId || null, words: r.words || null, add: r.add || "", prevAdd: r.prevAdd || "", prevBlob: r.prevBlob || null, vec: r.vec || null, cloud: r.cloud || null, copyOf: r.copyOf || null }))
+      pxPerInch: r.pxPerInch || null, ftPerPx: r.ftPerPx || null, scaleLabel: r.scaleLabel || "", runs: r.runs || [], devices: r.devices || [], hl: r.hl || [], pins: r.pins || [], rooms: r.rooms || [], fileId: r.fileId || null, words: r.words || null, add: r.add || "", prevAdd: r.prevAdd || "", prevBlob: r.prevBlob || null, vec: r.vec || null, cloud: r.cloud || null, copyOf: r.copyOf || null, design: r.design || null }))
       .map((p, i, all) => ({ ...p, zoom: all[0].zoom === "FREE" ? "FULL" : all[0].zoom })); // every sheet shares one zoom
   } catch (e) { return []; }
 }
@@ -2679,7 +2680,8 @@ function renderSheet() {
   img.classList.toggle("repl-old", want !== p.url);
   $("replBtn").disabled = !has || !!cmp || !!p.example;
   $("copyBtn").disabled = $("copyBlankBtn").disabled = !has || !!cmp || !!p.example || fieldMode || !can("edit");
-  $("copyDelBtn").hidden = !(has && p.copyOf) || fieldMode || !can("edit"); $("copyDelBtn").disabled = !!cmp;
+  $("copyDelBtn").hidden = !(has && (p.copyOf || p.design)) || fieldMode || !can("edit");
+  $("copyDelBtn").textContent = has && !p.copyOf && p.design ? "Delete this drawing" : "Delete this copy"; $("copyDelBtn").disabled = !!cmp;
   $("replOld").hidden = $("replAlign").hidden = !p.prevBlob;
   $("replOld").setAttribute("aria-pressed", want !== p.url); $("replOld").textContent = want !== p.url ? `Showing old (${p.prevAdd || "original"})` : "Show old";
   paintCmp();
@@ -6055,7 +6057,7 @@ function copySheet(blank, from) {
   const c = { id: uid(), name, zoom: p.zoom, view: p.view ? { ...p.view } : null, blob: p.blob, url: p.blob ? URL.createObjectURL(p.blob) : p.url,
     thumb: p.thumb || null, thumbUrl: p.thumb ? URL.createObjectURL(p.thumb) : null, pxPerInch: p.pxPerInch || null, ftPerPx: p.ftPerPx || null, scaleLabel: p.scaleLabel || "",
     runs, devices, hl: [], pins: [], rooms, fileId: null, words: p.words || null, add: p.add || "", prevAdd: "", prevBlob: null, vec: p.vec || null,
-    cloud: p.cloud ? { ...p.cloud } : null, copyOf: p.id };
+    cloud: p.cloud ? { ...p.cloud } : null, copyOf: p.id, design: p.design ? JSON.parse(JSON.stringify(p.design)) : null }; // a drawn house is the drawing, so both copies keep it
   delete c.cloud?.prev;
   pages.splice(at, 0, c);
   savePage(c, at); saveOrder(); touchJob();
@@ -6149,8 +6151,8 @@ async function sheetPdf(p, how) {
 $("copyBtn").onclick = () => copySheet(false);
 $("copyBlankBtn").onclick = () => copySheet(true);
 $("copyDelBtn").onclick = () => {
-  const p = pages[current]; if (!p || !p.copyOf || fieldMode || !can("edit")) return;
-  if (!confirm(`Delete “${sheetName(p, current)}”? It's a copy, so the sheet it came from stays. Its counts and runs go with it.`)) return;
+  const p = pages[current]; if (!p || !(p.copyOf || p.design) || fieldMode || !can("edit")) return;
+  if (!confirm(p.copyOf ? `Delete “${sheetName(p, current)}”? It's a copy, so the sheet it came from stays. Its counts and runs go with it.` : `Delete the drawing “${sheetName(p, current)}”? Everything drawn on it, and its counts and runs, go with it.`)) return;
   const i = current; pages.splice(i, 1);
   if (tabs.includes(p.id)) closeTab(p.id);
   store(s => s.delete(p.id)); saveOrder(); touchJob(); scheduleSync();
@@ -7137,6 +7139,7 @@ function setTool(t, dev) {
   $("pinBtn").setAttribute("aria-pressed", tool === "pin");
   $("instBtn").setAttribute("aria-pressed", tool === "install");
   document.documentElement.classList.toggle("installing", tool === "install");
+  if (typeof dzAfterTool === "function") dzAfterTool();
   renderCounts(); renderWires();
   $("sheet").classList.toggle("tooling", !!tool);
   updateHint(); drawOverlay();
@@ -7149,6 +7152,7 @@ function updateHint() {
   $("undoBtn").textContent = tool === "place" ? "Undo last" : "Undo point";
   $("cancelToolBtn").textContent = tool === "calibrate" ? "Cancel" : "Done";
   if (!tool) return;
+  if (tool === "design") return designHint();
   const live = draft.length && hover ? [...draft, hover] : draft;
   if (tool === "place") {
     const d = devInfo(placeType);
@@ -7208,6 +7212,7 @@ function drawOverlay() {
   svg.replaceChildren();
   if (!p) return;
   if (cmp) return drawCmpHandles(svg);
+  if (p.design || tool === "design") svg.appendChild(designDraw(p)); // a drawn house: walls, doors, rooms (under the marks)
   const ns = { "vector-effect": "non-scaling-stroke" };
   const ptsAttr = pts => pts.map(q => q.join(",")).join(" ");
   const dots = (g, pts, cls) => pts.forEach(q => g.appendChild(svgEl("circle", { cx: q[0], cy: q[1], r: 1.5 / k, class: "mk-dot " + (cls || ""), ...ns })));
@@ -7298,7 +7303,7 @@ function imgPoint(e) {
   const r = $("overlay").getBoundingClientRect(), img = $("sheetImg");
   return [(e.clientX - r.left) / r.width * img.naturalWidth, (e.clientY - r.top) / r.height * img.naturalHeight];
 }
-$("overlay").addEventListener("pointermove", e => { if (!tool) return; hover = imgPoint(e); snapGuide = null;
+$("overlay").addEventListener("pointermove", e => { if (!tool) return; if (tool === "design") return designMove(e); hover = imgPoint(e); snapGuide = null;
   if (tool === "place" && !e.altKey && pages[current]) { const s = snapTo(pages[current], hover); hover = s.q; snapGuide = s.guide; }
   hoverDev = tool === "erase" ? symbolAt(e) : null; drawOverlay(); updateHint(); });
 $("overlay").addEventListener("pointerleave", () => { hover = null; hoverDev = null; snapGuide = null; drawOverlay(); });
@@ -7310,6 +7315,7 @@ $("sheet").addEventListener("click", e => {
 }, true);
 $("overlay").addEventListener("click", e => {
   if (!tool || longPressed) { longPressed = false; return; }
+  if (tool === "design") return designClick(e);
   const q = imgPoint(e), p = pages[current];
   if (tool === "place") {
     if (e.detail > 1) return; // second click of a double-click deletes instead (dblclick below)
@@ -7354,6 +7360,7 @@ $("overlay").addEventListener("click", e => {
 });
 $("sheet").addEventListener("dblclick", e => {
   if (tool === "run") { e.preventDefault(); finishRun(); return; }
+  if (tool === "design") { e.preventDefault(); designDbl(e); return; }
   // double left-click on a symbol or run deletes it; while counting, the mark the first click dropped is taken back first
   const p = pages[current]; if (!p || cmp || (tool && tool !== "place")) return;
   e.preventDefault();
@@ -7816,7 +7823,7 @@ $("sheet").addEventListener("pointerleave", e => { if (e.pointerType === "mouse"
    Undo puts that copy back and jumps to the sheet that changed. */
 let undoStack = [], redoStack = [];
 function snapState(ids) {
-  return { c: JSON.stringify(countsList()), p: ids.map(id => { const pg = pages.find(x => x.id === id); return pg && [id, JSON.stringify([pg.devices, pg.runs, pg.ftPerPx || null, pg.scaleLabel || "", pg.rooms || [], pg.hl || [], pg.pins || []])]; }).filter(Boolean) };
+  return { c: JSON.stringify(countsList()), p: ids.map(id => { const pg = pages.find(x => x.id === id); return pg && [id, JSON.stringify([pg.devices, pg.runs, pg.ftPerPx || null, pg.scaleLabel || "", pg.rooms || [], pg.hl || [], pg.pins || [], pg.design || null])]; }).filter(Boolean) };
 }
 function remember(list) {
   if (fieldMode) { fieldNo(); throw new Error("Field login is view only"); }
@@ -7829,14 +7836,15 @@ function restoreState(s) {
   let first = -1;
   s.p.forEach(([id, st]) => {
     const i = pages.findIndex(x => x.id === id); if (i < 0) return;
-    const pg = pages[i], cur = JSON.stringify([pg.devices, pg.runs, pg.ftPerPx || null, pg.scaleLabel || "", pg.rooms || [], pg.hl || [], pg.pins || []]);
+    const pg = pages[i], cur = JSON.stringify([pg.devices, pg.runs, pg.ftPerPx || null, pg.scaleLabel || "", pg.rooms || [], pg.hl || [], pg.pins || [], pg.design || null]);
     if (cur === st) return;
-    const [dv, rn, fp, sl, rm, hl, pn] = JSON.parse(st);
-    Object.assign(pg, { devices: dv, runs: rn, ftPerPx: fp, scaleLabel: sl, rooms: rm || pg.rooms || [], hl: hl || pg.hl || [], pins: pn || pg.pins || [] }); saveMeta(pg);
+    const [dv, rn, fp, sl, rm, hl, pn, dz] = JSON.parse(st);
+    Object.assign(pg, { devices: dv, runs: rn, ftPerPx: fp, scaleLabel: sl, rooms: rm || pg.rooms || [], hl: hl || pg.hl || [], pins: pn || pg.pins || [], design: dz === undefined ? pg.design || null : dz }); saveMeta(pg);
     if (first < 0) first = i;
   });
   sel.clear(); hoverDev = null; placed = [];
-  if (tool && tool !== "place") setTool(null);
+  if (tool === "design") { DZ.sel = null; DZ.chain = null; DZ.box = null; DZ.dimA = null; DZ.drag = null; }
+  if (tool && tool !== "place" && tool !== "design") setTool(null);
   if (first >= 0 && first !== current) go(first); else renderAll();
   if (tool) { drawOverlay(); updateHint(); }
 }
@@ -9769,6 +9777,7 @@ async function sheetCanvas(pg, only, noLegend) { // only: draw just the runs it 
   x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); x.drawImage(img, 0, 0, W, H);
   x.save(); x.scale(sc, sc);
   const u = Math.max(img.width, img.height) / 1100; // one "screen pixel" at a full-sheet view
+  if (pg.design) await dzPaint(x, pg, img.width, img.height, u); // a drawn house is part of the drawing
   x.lineJoin = x.lineCap = "round";
   (only ? [] : pg.hl || []).forEach(h => {
     x.fillStyle = h.c === "r" ? "rgba(255,60,60,.28)" : "rgba(255,225,0,.35)"; x.fillRect(h.x, h.y, h.w, h.h);
@@ -12959,6 +12968,16 @@ const DIR_TOPICS = [
     "To keep a sheet one tap away, go to it and tap {+ Pin this sheet|tabPin}.",
     "Got an addendum? Go to the old sheet, tap {Replace sheet|replBtn} and pick the new drawing. Your symbols and runs stay.",
   ] },
+  { t: "Draw a house from scratch (no plans)", who: ["office"], s: [
+    "Tap {Draw a house|dzNewBtn} at the top. Type the house's width and depth in feet (like 60 and 40) and tap <b>Make the drawing</b>. A new sheet comes up at 1/4\" = 1' with the four outside walls on it.",
+    "The <b>Draw the house</b> tools show on the left of the drawing. <b>Room</b> is picked: drag a box for each room. Its walls go in, and its name and size show in the middle. Type the room's name (like Kitchen) in the box at the bottom and press <b>Enter</b>.",
+    "<b>Wall</b>: click where it starts, then click each corner. Lines snap straight and to the other walls. For an exact wall, type its length (like 12' 6\") and press <b>Enter</b>. Press <b>Esc</b> to stop.",
+    "<b>Door</b>, <b>Sliding door</b>, <b>Garage door</b>, <b>Window</b> and <b>Opening</b>: click right on a wall. They cut into the wall and move with it. A door swings to the side of the wall you click.",
+    "<b>Pick / move</b>: click anything you drew to change it at the bottom (a wall's length or thickness, a door's width or swing, a room's name). Drag it to move it. Drag a wall and the walls joined to it stretch along. Press <b>Delete</b> to take it out.",
+    "<b>Stairs</b>, <b>Porch</b>, <b>Column</b>, <b>Dimension</b>, <b>Room name</b> and <b>Note</b> work the same way: pick the tool, then click (or drag a box for a porch).",
+    "Two stories? Tap <b>+ Add a floor</b>. A new sheet comes up with the same outside walls and the stairs, ready for the upstairs rooms.",
+    "When the house is drawn, tap {Done|cancelToolBtn}. Then put in the lights, receptacles and wire from the Toolbox, the same as on uploaded plans. Tap {🏠 Design tools|dzToolBtn} on the right any time to change the drawing.",
+  ] },
   { t: "Copy a sheet", who: ["office"], needs: "copyBtn", s: [
     "Go to the sheet you want to copy.",
     "Open the tools on the right and tap {Copy sheet|copyBtn} (in the Mark up part).",
@@ -13161,5 +13180,749 @@ $("dirBody").onclick = e => {
     setTimeout(() => el.classList.remove("dir-flash"), 4200);
   });
 };
+</script>
+<script>
+/* ---------- Draw a house from scratch (v45, Jonathan 2026-12-25: "the design features Barn Pro has for laying out a
+   new house from scratch, but not the 3D yet") ----------
+   🏠 Draw a house makes a blank sheet at 1/4" = 1' with the house's outside walls on it. Design tools then draw walls,
+   rooms, doors, windows, a garage door, stairs, a porch, columns, dimensions and room names, all in feet.
+   Everything is kept on the sheet as p.design (sheet pixels, like the marks), so symbols, runs, counts, the bid and the
+   PDFs work on a drawn house exactly like on uploaded plans. Doors and windows sit IN a wall: they cut it, slide along
+   it and move with it. Walls have a real thickness and join at the corners; type a length to get an exact wall. */
+const DZ_PXFT = 32;                // sheet pixels per foot on a drawn sheet (1/4" = 1' at 128 px per inch)
+const DZ_TOOLS = [
+  ["select", "Pick / move", "Click a wall, door or anything you drew to change it. Drag it to move it."],
+  ["wall", "Wall", "Click where the wall starts, then click each corner. Type a length and press Enter for an exact wall."],
+  ["room", "Room", "Drag a box for a room. Its walls, its name and its size go in."],
+  ["door", "Door", "Click on a wall to put a door in it. The side of the wall you click is the side it swings to."],
+  ["slider", "Sliding door", "Click on a wall to put a sliding glass door in it."],
+  ["garage", "Garage door", "Click on a wall to put a garage door in it."],
+  ["window", "Window", "Click on a wall to put a window in it."],
+  ["opening", "Opening", "Click on a wall for an open doorway with no door."],
+  ["stairs", "Stairs", "Click where the stairs go. Pick them after to turn them, size them or switch Up and Down."],
+  ["porch", "Porch", "Drag a box for a porch or deck. Posts go on the sides away from the house."],
+  ["column", "Column", "Click to put a post or column."],
+  ["dim", "Dimension", "Click two spots. The line shows the distance between them."],
+  ["label", "Room name", "Click inside a room and type its name."],
+  ["text", "Note", "Click where the note goes and type it."]
+];
+const DZ_OPEN = { door: 3, slider: 6, garage: 16, window: 3, opening: 3 };   // standard widths in feet
+const DZ_OPEN_NAME = { door: "Door", slider: "Sliding door", garage: "Garage door", window: "Window", opening: "Opening" };
+const DZ_ROOMS = ["Living room", "Kitchen", "Dining", "Bedroom", "Primary bedroom", "Bath", "Primary bath", "Half bath", "Laundry", "Closet", "Walk-in closet", "Pantry", "Garage", "Office", "Hall", "Foyer", "Mudroom", "Bonus room", "Mechanical"];
+const DZ = { t: "select", sel: null, chain: null, hov: null, drag: null, box: null, dimA: null, th: 4.5, lenTxt: "" };
+const dzOn = () => tool === "design";
+const dzF = p => p.ftPerPx || 1 / DZ_PXFT;                 // feet per sheet px
+const dzPx = (p, ft) => ft / dzF(p);
+const dzD = p => p.design || (p.design = { v: 1, walls: [], items: [] });
+const dzWall = (p, id) => dzD(p).walls.find(w => w.id === id);
+const dzLen = w => Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]);
+function dzFmt(ft) { // 12' 4" (or 8" under a foot)
+  let inch = Math.round(Math.abs(ft) * 12); const f = Math.floor(inch / 12), i = inch - f * 12;
+  return f ? `${f}'${i ? ` ${i}"` : ""}` : `${i}"`;
+}
+function dzParse(s) { // 12  12.5  12'6  12' 6"  12-6  6"  -> feet
+  s = String(s || "").trim().replace(/[′’]/g, "'").replace(/[″”]/g, '"'); if (!s) return NaN;
+  let m = s.match(/^(\d+(?:\.\d+)?)\s*(?:'|ft|-|\s)\s*(\d+(?:\.\d+)?)\s*(?:"|in)?$/i);
+  if (m) return +m[1] + +m[2] / 12;
+  m = s.match(/^(\d+(?:\.\d+)?)\s*(?:"|in)$/i); if (m) return +m[1] / 12;
+  m = s.match(/^(\d+(?:\.\d+)?)\s*(?:'|ft)?$/i); if (m) return +m[1];
+  return NaN;
+}
+const dzSqft = (a, b) => Math.round(a * b).toLocaleString();
+
+/* ---- geometry ---- */
+function dzSegDist(q, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy;
+  const t = L2 ? Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / L2)) : 0;
+  const x = a[0] + dx * t, y = a[1] + dy * t;
+  return { d: Math.hypot(q[0] - x, q[1] - y), t, pt: [x, y] };
+}
+function dzOpenGeo(p, o) { // where a door/window sits: center, along-wall unit, across-wall unit, half width and wall thickness in px
+  const w = dzWall(p, o.wall); if (!w) return null;
+  const L = dzLen(w); if (!L) return null;
+  const d = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L], n = [-d[1], d[0]];
+  const hw = Math.min(dzPx(p, o.w) / 2, L / 2), t = Math.max(hw / L, Math.min(1 - hw / L, o.t));
+  return { c: [w.a[0] + (w.b[0] - w.a[0]) * t, w.a[1] + (w.b[1] - w.a[1]) * t], d, n, hw, th: dzPx(p, w.th / 12), w };
+}
+function dzNearWall(p, q, reach) { // the wall under (or near) a spot
+  let best = null;
+  dzD(p).walls.forEach(w => { const s = dzSegDist(q, w.a, w.b); const lim = Math.max(reach, dzPx(p, w.th / 12) / 2); if (s.d <= lim && (!best || s.d < best.d)) best = { w, ...s }; });
+  if (best) { const w = best.w, cr = (w.b[0] - w.a[0]) * (q[1] - w.a[1]) - (w.b[1] - w.a[1]) * (q[0] - w.a[0]); best.side = cr >= 0 ? 1 : -1; }
+  return best;
+}
+function dzEnds(p, skip) { const pts = []; dzD(p).walls.forEach(w => { if (w === skip) return; pts.push(w.a, w.b); }); return pts; }
+// snapping: wall ends first, then (when a wall is being drawn) straight lines and whole inches, then onto a wall, then a 6" grid
+function dzSnap(p, q, from, alt, skip) {
+  if (alt) return { q, how: "" };
+  const r = 12 / k;
+  let best = null, bd = r;
+  dzEnds(p, skip).forEach(e => { const d = dist(e, q); if (d < bd) { bd = d; best = e; } });
+  if (best) return { q: [...best], how: "end" };
+  if (from) {
+    const dx = q[0] - from[0], dy = q[1] - from[1], L = Math.hypot(dx, dy);
+    if (L < 1) return { q, how: "" };
+    let ang = Math.atan2(dy, dx); const st = Math.PI / 4, sn = Math.round(ang / st) * st, straight = Math.abs(ang - sn) < 0.13;
+    if (straight) ang = sn;
+    const ft = Math.max(1 / 12, Math.round(L * dzF(p) * 12) / 12), Lp = dzPx(p, ft);
+    let out = [from[0] + Math.cos(ang) * Lp, from[1] + Math.sin(ang) * Lp];
+    if (straight) { // stop exactly on a wall the line runs into (a T)
+      let hit = null, hd = r;
+      dzD(p).walls.forEach(w => { if (w === skip) return; const x = dzCross(from, [from[0] + Math.cos(ang), from[1] + Math.sin(ang)], w.a, w.b); if (x && x.u > 0 && x.v >= -0.001 && x.v <= 1.001) { const d = dist(x.pt, out); if (d < hd) { hd = d; hit = x.pt; } } });
+      if (hit) return { q: hit, how: "wall" };
+    }
+    return { q: out, how: straight ? "straight" : "" };
+  }
+  const nw = dzNearWall(p, q, 8 / k);
+  if (nw && !nw.w.th0) return { q: nw.pt, how: "wall" };
+  const g = dzPx(p, .5);
+  return { q: [Math.round(q[0] / g) * g, Math.round(q[1] / g) * g], how: "grid" };
+}
+function dzCross(a, a2, b, b2) { // line a->a2 against segment b->b2: u along a (in units of |a2-a|), v along b (0..1)
+  const r = [a2[0] - a[0], a2[1] - a[1]], s = [b2[0] - b[0], b2[1] - b[1]], den = r[0] * s[1] - r[1] * s[0];
+  if (Math.abs(den) < 1e-9) return null;
+  const qp = [b[0] - a[0], b[1] - a[1]], u = (qp[0] * s[1] - qp[1] * s[0]) / den, v = (qp[0] * r[1] - qp[1] * r[0]) / den;
+  return { u, v, pt: [a[0] + r[0] * u, a[1] + r[1] * u] };
+}
+// a new straight wall, less any part an existing wall already covers (rooms share walls instead of doubling them)
+function dzFreeParts(p, a, b) {
+  const tol = dzPx(p, .4), horiz = Math.abs(a[1] - b[1]) < 1, vert = Math.abs(a[0] - b[0]) < 1;
+  if (!horiz && !vert) return [[a, b]];
+  const ax = horiz ? 0 : 1, lo = Math.min(a[ax], b[ax]), hi = Math.max(a[ax], b[ax]), fixed = a[1 - ax];
+  let parts = [[lo, hi]];
+  dzD(p).walls.forEach(w => {
+    const wh = Math.abs(w.a[1] - w.b[1]) < 1, wv = Math.abs(w.a[0] - w.b[0]) < 1;
+    if (!(horiz ? wh : wv) || Math.abs(w.a[1 - ax] - fixed) > tol) return;
+    const c0 = Math.min(w.a[ax], w.b[ax]), c1 = Math.max(w.a[ax], w.b[ax]);
+    parts = parts.flatMap(([s, e]) => { if (c1 <= s || c0 >= e) return [[s, e]]; const o = []; if (c0 > s) o.push([s, c0]); if (c1 < e) o.push([c1, e]); return o; });
+  });
+  return parts.filter(([s, e]) => e - s > dzPx(p, .5)).map(([s, e]) => horiz ? [[s, fixed], [e, fixed]] : [[fixed, s], [fixed, e]]);
+}
+const dzNewWall = (a, b, th, out) => ({ id: uid(), a: [a[0], a[1]], b: [b[0], b[1]], th, ...(out ? { out: 1 } : {}) });
+
+/* ---- drawing it (one SVG for the screen, the PDF and the sheet's thumbnail) ---- */
+const DZ_INK = "#2b2f36";
+function dzSvg(p, o) {
+  const D = p.design; if (!D) return "";
+  const u = o.u, f = dzF(p), out = [], A = s => out.push(s), N = v => Math.round(v * 100) / 100;
+  const txt = (x, y, s, size, extra) => A(`<text x="${N(x)}" y="${N(y)}" font-size="${N(size)}" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" dominant-baseline="middle"${/\bfill=/.test(extra || "") ? "" : ` fill="${DZ_INK}"`} ${extra || ""}>${esc(s)}</text>`);
+  const halo = size => `stroke="#fff" stroke-width="${N(size * .28)}" paint-order="stroke" stroke-linejoin="round"`;
+  const selId = o.sel && (o.sel.o || {}).id;
+  // porches and decks under everything
+  D.items.filter(it => it.k === "porch").forEach(it => {
+    const x0 = Math.min(it.a[0], it.b[0]), y0 = Math.min(it.a[1], it.b[1]), x1 = Math.max(it.a[0], it.b[0]), y1 = Math.max(it.a[1], it.b[1]);
+    A(`<rect x="${N(x0)}" y="${N(y0)}" width="${N(x1 - x0)}" height="${N(y1 - y0)}" fill="#f4efe6" stroke="${DZ_INK}" stroke-width="${N(1.2 * u)}" stroke-dasharray="${N(6 * u)} ${N(4 * u)}"/>`);
+    const post = dzPx(p, .5), sp = dzPx(p, 8), edges = [[[x0, y0], [x1, y0]], [[x1, y0], [x1, y1]], [[x1, y1], [x0, y1]], [[x0, y1], [x0, y0]]];
+    const posts = [];
+    edges.forEach(([a, b]) => {
+      const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], onWall = D.walls.some(w => dzSegDist(mid, w.a, w.b).d < dzPx(p, 1.2));
+      if (onWall) return;
+      const L = dist(a, b), n = Math.max(1, Math.round(L / sp));
+      for (let i = 0; i <= n; i++) { const q = [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]; if (!posts.some(z => dist(z, q) < 2)) posts.push(q); }
+    });
+    posts.forEach(q => A(`<rect x="${N(q[0] - post / 2)}" y="${N(q[1] - post / 2)}" width="${N(post)}" height="${N(post)}" fill="${DZ_INK}"/>`));
+    const fs = Math.max(dzPx(p, .9), 11 * u);
+    txt((x0 + x1) / 2, (y0 + y1) / 2, `${it.name || "Porch"} ${dzFmt((x1 - x0) * f)} × ${dzFmt((y1 - y0) * f)}`, fs, `font-weight="600" ${halo(fs)}`);
+  });
+  // walls: real thickness, square ends so the corners join
+  D.walls.forEach(w => A(`<line x1="${N(w.a[0])}" y1="${N(w.a[1])}" x2="${N(w.b[0])}" y2="${N(w.b[1])}" stroke="${w.id === selId ? "#1c64d6" : DZ_INK}" stroke-width="${N(dzPx(p, w.th / 12))}" stroke-linecap="square"/>`));
+  // doors and windows cut the wall
+  D.items.filter(it => DZ_OPEN[it.k]).forEach(it => {
+    const g = dzOpenGeo(p, it); if (!g) return;
+    const { c, d, n, hw, th } = g, ht = th / 2 + .6 * u, P = (s, t) => [c[0] + d[0] * s + n[0] * t, c[1] + d[1] * s + n[1] * t];
+    const poly = pts => pts.map(q => `${N(q[0])},${N(q[1])}`).join(" ");
+    const ink = it.id === selId ? "#1c64d6" : DZ_INK, lw = N(1.3 * u), thin = N(.9 * u);
+    A(`<polygon points="${poly([P(-hw, -ht), P(hw, -ht), P(hw, ht), P(-hw, ht)])}" fill="#fff"/>`);
+    const line = (a, b, wdt, extra) => A(`<line x1="${N(a[0])}" y1="${N(a[1])}" x2="${N(b[0])}" y2="${N(b[1])}" stroke="${ink}" stroke-width="${wdt}" ${extra || ""}/>`);
+    line(P(-hw, -th / 2), P(-hw, th / 2), lw); line(P(hw, -th / 2), P(hw, th / 2), lw); // jambs
+    if (it.k === "door") {
+      const h = it.hand || 1, s = it.side || 1, W = hw * 2, hinge = P(-hw * h, s * th / 2), tip = P(-hw * h, s * (th / 2 + W)), jamb = P(hw * h, s * th / 2);
+      line(hinge, tip, N(2 * u));
+      const v1 = [tip[0] - hinge[0], tip[1] - hinge[1]], v2 = [jamb[0] - hinge[0], jamb[1] - hinge[1]], sw = v1[0] * v2[1] - v1[1] * v2[0] > 0 ? 1 : 0;
+      A(`<path d="M${N(tip[0])} ${N(tip[1])} A${N(W)} ${N(W)} 0 0 ${sw} ${N(jamb[0])} ${N(jamb[1])}" fill="none" stroke="${ink}" stroke-width="${thin}"/>`);
+    } else if (it.k === "window") {
+      [-th / 2, 0, th / 2].forEach(t => line(P(-hw, t), P(hw, t), thin));
+    } else if (it.k === "slider") {
+      const q = th / 4;
+      A(`<polygon points="${poly([P(-hw, -q - q * .6), P(hw * .1, -q - q * .6), P(hw * .1, -q + q * .6), P(-hw, -q + q * .6)])}" fill="none" stroke="${ink}" stroke-width="${thin}"/>`);
+      A(`<polygon points="${poly([P(-hw * .1, q - q * .6), P(hw, q - q * .6), P(hw, q + q * .6), P(-hw * .1, q + q * .6)])}" fill="none" stroke="${ink}" stroke-width="${thin}"/>`);
+    } else if (it.k === "garage") {
+      line(P(-hw, 0), P(hw, 0), lw, `stroke-dasharray="${N(8 * u)} ${N(5 * u)}"`);
+      const fs = Math.max(dzPx(p, .7), 9 * u), s = it.side || 1, at = P(0, -s * (th / 2 + fs * 1.1));
+      txt(at[0], at[1], `${dzFmt(it.w)} garage door`, fs, halo(fs));
+    }
+  });
+  D.items.forEach(it => {
+    const ink = it.id === selId ? "#1c64d6" : DZ_INK;
+    if (it.k === "column") { const s = dzPx(p, .67); A(`<rect x="${N(it.x - s / 2)}" y="${N(it.y - s / 2)}" width="${N(s)}" height="${N(s)}" fill="${ink}"/>`); }
+    else if (it.k === "stairs") {
+      const W = dzPx(p, it.w || 3.5), L = dzPx(p, it.len || 10), n = Math.max(3, Math.round((it.len || 10) / .875));
+      const g = [`<g transform="translate(${N(it.x)} ${N(it.y)}) rotate(${it.ang || 0})">`, `<rect x="${N(-W / 2)}" y="${N(-L / 2)}" width="${N(W)}" height="${N(L)}" fill="#fff" stroke="${ink}" stroke-width="${N(1.3 * u)}"/>`];
+      for (let i = 1; i < n; i++) { const y = -L / 2 + L * i / n; g.push(`<line x1="${N(-W / 2)}" y1="${N(y)}" x2="${N(W / 2)}" y2="${N(y)}" stroke="${ink}" stroke-width="${N(.8 * u)}"/>`); }
+      const up = it.dir !== "dn", y0 = up ? L / 2 - L * .1 : -L / 2 + L * .1, y1 = up ? -L / 2 + L * .12 : L / 2 - L * .12, ah = Math.min(W * .25, dzPx(p, .8));
+      g.push(`<line x1="0" y1="${N(y0)}" x2="0" y2="${N(y1)}" stroke="${ink}" stroke-width="${N(1.3 * u)}"/>`);
+      g.push(`<path d="M${N(-ah)} ${N(y1 + (up ? ah : -ah))} L0 ${N(y1)} L${N(ah)} ${N(y1 + (up ? ah : -ah))}" fill="none" stroke="${ink}" stroke-width="${N(1.3 * u)}"/>`);
+      const fs = Math.max(dzPx(p, .8), 10 * u);
+      g.push(`<text x="0" y="${N(y0 + (up ? -fs : fs) * .1)}" font-size="${N(fs)}" font-family="Arial, Helvetica, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="${up ? "auto" : "hanging"}" fill="${ink}" ${halo(fs)}>${up ? "UP" : "DN"}</text>`);
+      g.push("</g>"); A(g.join(""));
+    } else if (it.k === "dim") {
+      const L = dist(it.a, it.b); if (!L) return;
+      const dd = [(it.b[0] - it.a[0]) / L, (it.b[1] - it.a[1]) / L], n = [-dd[1], dd[0]], tk = 5 * u;
+      A(`<line x1="${N(it.a[0])}" y1="${N(it.a[1])}" x2="${N(it.b[0])}" y2="${N(it.b[1])}" stroke="${ink === DZ_INK ? "#495057" : ink}" stroke-width="${N(1 * u)}"/>`);
+      [it.a, it.b].forEach(q => A(`<line x1="${N(q[0] - (dd[0] + n[0]) * tk)}" y1="${N(q[1] - (dd[1] + n[1]) * tk)}" x2="${N(q[0] + (dd[0] + n[0]) * tk)}" y2="${N(q[1] + (dd[1] + n[1]) * tk)}" stroke="#495057" stroke-width="${N(1.3 * u)}"/>`));
+      const fs = Math.max(dzPx(p, .8), 11 * u); let ang = Math.atan2(dd[1], dd[0]) * 180 / Math.PI; if (ang > 90 || ang < -90) ang += 180;
+      const mid = [(it.a[0] + it.b[0]) / 2, (it.a[1] + it.b[1]) / 2], ctr = dzCenter(p) || [mid[0] + n[0], mid[1] + n[1] + 1];
+      const away = (mid[0] + n[0] - ctr[0]) ** 2 + (mid[1] + n[1] - ctr[1]) ** 2 > (mid[0] - ctr[0]) ** 2 + (mid[1] - ctr[1]) ** 2 ? 1 : -1; // the number goes on the side away from the house
+      const m = [mid[0] + n[0] * fs * .75 * away, mid[1] + n[1] * fs * .75 * away];
+      txt(m[0], m[1], dzFmt(L * f), fs, `font-weight="600" transform="rotate(${N(ang)} ${N(m[0])} ${N(m[1])})" ${halo(fs)}`);
+    } else if (it.k === "label") {
+      const fs = Math.max(dzPx(p, 1), 12 * u);
+      txt(it.x, it.y - (dzRoomSize(p, it.x, it.y) ? fs * .45 : 0), (it.name || "Room").toUpperCase(), fs, `font-weight="700" fill="${ink}" ${halo(fs)}`);
+      const rs = dzRoomSize(p, it.x, it.y);
+      if (rs) txt(it.x, it.y + fs * .65, `${dzFmt(rs[0])} × ${dzFmt(rs[1])} · ${dzSqft(rs[0], rs[1])} sq ft`, fs * .7, halo(fs * .7));
+    } else if (it.k === "text") { const fs = Math.max(dzPx(p, .8), 11 * u); txt(it.x, it.y, it.s || "Note", fs, `font-style="italic" ${halo(fs)}`); }
+  });
+  // the length of the outside walls (and of the wall you picked) along its outside face
+  D.walls.forEach(w => {
+    if (!(w.out || w.id === selId) || o.noSizes) return;
+    const L = dzLen(w); if (L < dzPx(p, 2)) return;
+    const d = [(w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L]; let n = [-d[1], d[0]];
+    const ctr = dzCenter(p), mid = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2];
+    if (ctr && (mid[0] + n[0] - ctr[0]) ** 2 + (mid[1] + n[1] - ctr[1]) ** 2 < (mid[0] - ctr[0]) ** 2 + (mid[1] - ctr[1]) ** 2) n = [-n[0], -n[1]];
+    const fs = Math.max(dzPx(p, .9), 11 * u), off = dzPx(p, w.th / 24) + fs * 1.1, m = [mid[0] + n[0] * off, mid[1] + n[1] * off];
+    let ang = Math.atan2(d[1], d[0]) * 180 / Math.PI; if (ang > 90 || ang < -90) ang += 180;
+    txt(m[0], m[1], dzFmt(L * f), fs, `font-weight="600" fill="${w.id === selId ? "#1c64d6" : "#495057"}" transform="rotate(${N(ang)} ${N(m[0])} ${N(m[1])})" ${halo(fs)}`);
+  });
+  return out.join("");
+}
+// a room's size: from its name, the nearest wall on the left, right, above and below (so it stays right when walls move)
+function dzRoomSize(p, x, y) {
+  let l = -Infinity, r = Infinity, t = -Infinity, b = Infinity;
+  dzD(p).walls.forEach(w => {
+    const [a, c] = [w.a, w.b];
+    if ((a[1] - y) * (c[1] - y) <= 0 && a[1] !== c[1]) { const X = a[0] + (c[0] - a[0]) * (y - a[1]) / (c[1] - a[1]); if (X < x) l = Math.max(l, X); else r = Math.min(r, X); }
+    if ((a[0] - x) * (c[0] - x) <= 0 && a[0] !== c[0]) { const Y = a[1] + (c[1] - a[1]) * (x - a[0]) / (c[0] - a[0]); if (Y < y) t = Math.max(t, Y); else b = Math.min(b, Y); }
+  });
+  if (![l, r, t, b].every(isFinite)) return null;
+  const f = dzF(p); return [(r - l) * f, (b - t) * f];
+}
+function dzCenter(p) { const W = dzD(p).walls.filter(w => w.out); if (!W.length) return null; let x = 0, y = 0; W.forEach(w => { x += w.a[0] + w.b[0]; y += w.a[1] + w.b[1]; }); return [x / W.length / 2, y / W.length / 2]; }
+// the house outline's size, from its outside walls
+function dzHouseSize(p) {
+  const W = dzD(p).walls.filter(w => w.out); if (!W.length) return null;
+  const xs = W.flatMap(w => [w.a[0], w.b[0]]), ys = W.flatMap(w => [w.a[1], w.b[1]]), f = dzF(p);
+  return [(Math.max(...xs) - Math.min(...xs)) * f, (Math.max(...ys) - Math.min(...ys)) * f];
+}
+// the PDF and the thumbnail paint the same drawing onto a canvas (in sheet px)
+function dzPaint(x, p, W, H, u) {
+  if (!p.design || (!p.design.walls.length && !p.design.items.length)) return Promise.resolve();
+  const s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${dzSvg(p, { u })}</svg>`;
+  return new Promise(res => {
+    const im = new Image(), url = URL.createObjectURL(new Blob([s], { type: "image/svg+xml" }));
+    im.onload = () => { try { x.drawImage(im, 0, 0, W, H); } catch (e) {} URL.revokeObjectURL(url); res(); };
+    im.onerror = () => { URL.revokeObjectURL(url); res(); };
+    im.src = url;
+  });
+}
+// a drawn sheet's thumbnail shows the house (made again when you finish drawing)
+async function dzThumb(p) {
+  if (!p || !p.design || !p.blob) return;
+  try {
+    const bmp = await createImageBitmap(p.blob), sc = Math.min(1, THUMB_SIDE / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+    const x = c.getContext("2d"); x.drawImage(bmp, 0, 0, c.width, c.height); x.scale(sc, sc);
+    await dzPaint(x, p, bmp.width, bmp.height, Math.max(bmp.width, bmp.height) / 500); bmp.close && bmp.close();
+    const b = await new Promise(r => c.toBlob(r, "image/jpeg", .75)); if (!b) return;
+    if (p.thumbUrl) URL.revokeObjectURL(p.thumbUrl);
+    p.thumb = b; p.thumbUrl = URL.createObjectURL(b);
+    const im = document.querySelector(`#rail .thumb[data-id="${p.id}"] img`); if (im) im.src = p.thumbUrl;
+    if (!p.example) store(s => { const g = s.get(p.id); g.onsuccess = () => g.result && s.put({ ...g.result, thumb: p.thumb }); });
+  } catch (e) {}
+}
+
+/* ---- on the screen ---- */
+function designDraw(p) {
+  const g = svgEl("g", { class: "dz-layer" });
+  const u = 1 / k, parts = [];
+  if (dzOn() && p.blob) { // a light grid while drawing: a line every 5', every foot once zoomed in
+    const img = $("sheetImg"), W = img.naturalWidth || 0, H = img.naturalHeight || 0, five = dzPx(p, 5), one = dzPx(p, 1);
+    if (W && H) {
+      let d1 = "", d5 = "";
+      if (one * k >= 9) for (let x = 0; x <= W; x += one) d1 += `M${x.toFixed(1)} 0V${H}`; if (one * k >= 9) for (let y = 0; y <= H; y += one) d1 += `M0 ${y.toFixed(1)}H${W}`;
+      for (let x = 0; x <= W; x += five) d5 += `M${x.toFixed(1)} 0V${H}`; for (let y = 0; y <= H; y += five) d5 += `M0 ${y.toFixed(1)}H${W}`;
+      if (d1) parts.push(`<path d="${d1}" stroke="#e9edf3" stroke-width="${u}" fill="none"/>`);
+      parts.push(`<path d="${d5}" stroke="#cfd8e3" stroke-width="${u}" fill="none"/>`);
+    }
+  }
+  parts.push(dzSvg(p, { u, sel: dzOn() ? DZ.sel : null }));
+  if (dzOn()) parts.push(dzLive(p, u));
+  g.innerHTML = parts.join("");
+  return g;
+}
+function dzLive(p, u) { // what you're drawing right now, the picked item's handles, and the snap dot
+  const o = [], A = s => o.push(s), N = v => Math.round(v * 100) / 100, f = dzF(p), h = DZ.hov;
+  const tag = (x, y, s) => { const fs = 13 * u; A(`<text x="${N(x)}" y="${N(y - 10 * u)}" font-size="${N(fs)}" font-family="Arial, Helvetica, sans-serif" font-weight="700" text-anchor="middle" fill="#1c64d6" stroke="#fff" stroke-width="${N(4 * u)}" paint-order="stroke">${esc(s)}</text>`); };
+  if (DZ.t === "wall" && DZ.chain && h) {
+    const a = DZ.chain[DZ.chain.length - 1];
+    A(`<line x1="${N(a[0])}" y1="${N(a[1])}" x2="${N(h[0])}" y2="${N(h[1])}" stroke="#1c64d6" stroke-opacity=".55" stroke-width="${N(dzPx(p, DZ.th / 12))}" stroke-linecap="square"/>`);
+    tag((a[0] + h[0]) / 2, (a[1] + h[1]) / 2, dzFmt(dist(a, h) * f));
+  }
+  if ((DZ.t === "room" || DZ.t === "porch") && DZ.box && DZ.box.b) {
+    const [a, b] = [DZ.box.a, DZ.box.b], x0 = Math.min(a[0], b[0]), y0 = Math.min(a[1], b[1]), w = Math.abs(a[0] - b[0]), hh = Math.abs(a[1] - b[1]);
+    A(`<rect x="${N(x0)}" y="${N(y0)}" width="${N(w)}" height="${N(hh)}" fill="rgba(28,100,214,.08)" stroke="#1c64d6" stroke-width="${N(2 * u)}" stroke-dasharray="${N(6 * u)} ${N(4 * u)}"/>`);
+    tag(x0 + w / 2, y0, `${dzFmt(w * f)} × ${dzFmt(hh * f)} · ${dzSqft(w * f, hh * f)} sq ft`);
+  }
+  if (DZ.t === "dim" && DZ.dimA && h) { A(`<line x1="${N(DZ.dimA[0])}" y1="${N(DZ.dimA[1])}" x2="${N(h[0])}" y2="${N(h[1])}" stroke="#1c64d6" stroke-width="${N(1.5 * u)}"/>`); tag((DZ.dimA[0] + h[0]) / 2, (DZ.dimA[1] + h[1]) / 2, dzFmt(dist(DZ.dimA, h) * f)); }
+  if (DZ_OPEN[DZ.t] && h && DZ.hovWall) { // the door or window you're about to put in
+    const it = { k: DZ.t, wall: DZ.hovWall.w.id, t: DZ.hovWall.t, w: DZ_OPEN[DZ.t], side: DZ.hovWall.side, hand: 1 };
+    const g = dzOpenGeo(p, it);
+    if (g) { const P = (s, t) => [g.c[0] + g.d[0] * s + g.n[0] * t, g.c[1] + g.d[1] * s + g.n[1] * t], ht = g.th / 2 + 3 * u;
+      A(`<polygon points="${[P(-g.hw, -ht), P(g.hw, -ht), P(g.hw, ht), P(-g.hw, ht)].map(q => `${N(q[0])},${N(q[1])}`).join(" ")}" fill="rgba(28,100,214,.35)" stroke="#1c64d6" stroke-width="${N(1.5 * u)}"/>`);
+      tag(g.c[0], g.c[1] - ht, `${DZ_OPEN_NAME[DZ.t]} ${dzFmt(it.w)}`); }
+  }
+  const s = DZ.sel;
+  if (s && s.kind === "wall") [s.o.a, s.o.b].forEach(q => A(`<circle cx="${N(q[0])}" cy="${N(q[1])}" r="${N(7 * u)}" fill="#fff" stroke="#1c64d6" stroke-width="${N(2 * u)}"/>`));
+  if (s && s.kind === "item") {
+    const b = dzItemBox(p, s.o);
+    if (b) A(`<rect x="${N(b[0] - 4 * u)}" y="${N(b[1] - 4 * u)}" width="${N(b[2] - b[0] + 8 * u)}" height="${N(b[3] - b[1] + 8 * u)}" fill="none" stroke="#1c64d6" stroke-width="${N(1.5 * u)}" stroke-dasharray="${N(5 * u)} ${N(3 * u)}"/>`);
+    if (s.o.k === "dim") [s.o.a, s.o.b].forEach(q => A(`<circle cx="${N(q[0])}" cy="${N(q[1])}" r="${N(6 * u)}" fill="#fff" stroke="#1c64d6" stroke-width="${N(2 * u)}"/>`));
+  }
+  if (h && DZ.how && DZ.t !== "select") A(`<circle cx="${N(h[0])}" cy="${N(h[1])}" r="${N(4 * u)}" fill="${DZ.how === "end" ? "#e8590c" : DZ.how === "wall" ? "#2f9e44" : "#1c64d6"}"/>`);
+  return o.join("");
+}
+function dzItemBox(p, it) { // x0 y0 x1 y1 around an item, for picking and the dashed outline
+  if (DZ_OPEN[it.k]) { const g = dzOpenGeo(p, it); if (!g) return null; const r = it.k === "door" ? g.hw * 2 + g.th : g.th; const P = [[-g.hw, -r], [g.hw, -r], [g.hw, r], [-g.hw, r]].map(([s, t]) => [g.c[0] + g.d[0] * s + g.n[0] * t, g.c[1] + g.d[1] * s + g.n[1] * t]); return [Math.min(...P.map(q => q[0])), Math.min(...P.map(q => q[1])), Math.max(...P.map(q => q[0])), Math.max(...P.map(q => q[1]))]; }
+  if (it.k === "porch") return [Math.min(it.a[0], it.b[0]), Math.min(it.a[1], it.b[1]), Math.max(it.a[0], it.b[0]), Math.max(it.a[1], it.b[1])];
+  if (it.k === "dim") return [Math.min(it.a[0], it.b[0]), Math.min(it.a[1], it.b[1]), Math.max(it.a[0], it.b[0]), Math.max(it.a[1], it.b[1])];
+  if (it.k === "stairs") { const W = dzPx(p, it.w || 3.5) / 2, L = dzPx(p, it.len || 10) / 2, t = (it.ang || 0) % 180 ? [L, W] : [W, L]; return [it.x - t[0], it.y - t[1], it.x + t[0], it.y + t[1]]; }
+  if (it.k === "column") { const s = dzPx(p, .5); return [it.x - s, it.y - s, it.x + s, it.y + s]; }
+  const fs = Math.max(dzPx(p, it.k === "label" ? 1 : .8), 12 / k), w = Math.max(3, String(it.k === "label" ? it.name || "Room" : it.s || "").length) * fs * .32;
+  const two = it.k === "label" && dzRoomSize(p, it.x, it.y);
+  return [it.x - w, it.y - fs * (two ? 1.1 : .7), it.x + w, it.y + fs * (two ? 1.2 : .7)];
+}
+function dzHit(p, q) { // what's under a spot: an item first (they sit on the walls), then a wall
+  const D = dzD(p), pad = 6 / k;
+  const its = D.items.slice().reverse();
+  for (const it of its) {
+    if (it.k === "dim") { if (dzSegDist(q, it.a, it.b).d < 8 / k) return { kind: "item", o: it }; continue; }
+    if (it.k === "porch") continue; // checked after the walls: a porch is big and sits under things
+    if (DZ_OPEN[it.k]) { const g = dzOpenGeo(p, it); if (!g) continue; const v = [q[0] - g.c[0], q[1] - g.c[1]], s = v[0] * g.d[0] + v[1] * g.d[1], t = v[0] * g.n[0] + v[1] * g.n[1]; if (Math.abs(s) <= g.hw + pad && Math.abs(t) <= g.th / 2 + pad + (it.k === "door" && Math.sign(t) === (it.side || 1) ? g.hw * 1.2 : 0)) return { kind: "item", o: it }; continue; }
+    const b = dzItemBox(p, it); if (b && q[0] >= b[0] - pad && q[0] <= b[2] + pad && q[1] >= b[1] - pad && q[1] <= b[3] + pad) return { kind: "item", o: it };
+  }
+  const nw = dzNearWall(p, q, 7 / k); if (nw) return { kind: "wall", o: nw.w };
+  for (const it of its) if (it.k === "porch") { const b = dzItemBox(p, it); if (q[0] >= b[0] && q[0] <= b[2] && q[1] >= b[1] && q[1] <= b[3]) return { kind: "item", o: it }; }
+  return null;
+}
+
+/* ---- the design bar and its tools ---- */
+function dzSave(p) { saveMeta(p); touchJob(); drawOverlay(); }
+function dzSetTool(t) {
+  DZ.t = t; DZ.chain = null; DZ.box = null; DZ.dimA = null; DZ.hovWall = null; DZ.lenTxt = "";
+  if (t !== "select") DZ.sel = null;
+  if (t === "wall") { const p = pages[current]; DZ.th = p && dzD(p).walls.some(w => w.out) ? 4.5 : 6; }
+  dzBar(); updateHint(); drawOverlay();
+}
+function dzBar() {
+  const bar = $("dzBar"); if (!bar) return;
+  bar.hidden = !dzOn();
+  if (!dzOn()) return;
+  bar.querySelectorAll("[data-dz]").forEach(b => b.setAttribute("aria-pressed", b.dataset.dz === DZ.t ? "true" : "false"));
+}
+function designStart(t) {
+  const p = pages[current];
+  if (!p) return toast("Tap 🏠 Draw a house first, or open a sheet.");
+  if (fieldMode || !can("edit")) return toast("Only the office can draw on the plans.");
+  if (!p.ftPerPx) { toast("Set this sheet's scale first, so the walls come out in feet."); return openScale(); }
+  if (tool !== "design") setTool("design");
+  dzSetTool(t || "select");
+}
+function dzHintHtml(p) {
+  const d = DZ_TOOLS.find(x => x[0] === DZ.t), s = DZ.sel, f = dzF(p), parts = [];
+  const sz = dzHouseSize(p), house = sz ? ` <span class="dz-house">House ${dzFmt(sz[0])} × ${dzFmt(sz[1])} · ${dzSqft(sz[0], sz[1])} sq ft</span>` : "";
+  if (DZ.t === "select" && s) {
+    const o = s.o, del = `<button class="btn sm danger" type="button" data-dzp="del">Delete</button>`;
+    if (s.kind === "wall") {
+      parts.push(`<b>Wall</b> <label class="dz-f">Length <input type="text" data-dzp="len" value="${esc(dzFmt(dzLen(o) * f))}" size="7"></label>`,
+        `<label class="dz-f">Thickness <select data-dzp="th">${[[6, `Outside 6"`], [4.5, `Inside 4½"`], [8, `8" block`], [3.5, `Thin 3½"`]].map(([v, l]) => `<option value="${v}"${+o.th === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>`, del);
+    } else if (o.k === "door") {
+      parts.push(`<b>Door</b> <label class="dz-f">Width <select data-dzp="w">${[2, 2.333, 2.5, 2.667, 3, 5, 6].map(v => `<option value="${v}"${Math.abs(o.w - v) < .01 ? " selected" : ""}>${v >= 5 ? dzFmt(v) + " double" : dzFmt(v)}</option>`).join("")}</select></label>`,
+        `<button class="btn sm" type="button" data-dzp="hand">Flip hinge side</button><button class="btn sm" type="button" data-dzp="side">Swing the other way</button>`, del);
+    } else if (DZ_OPEN[o.k]) {
+      parts.push(`<b>${DZ_OPEN_NAME[o.k]}</b> <label class="dz-f">Width <input type="text" data-dzp="w" value="${esc(dzFmt(o.w))}" size="6"></label>`, o.k === "garage" ? `<button class="btn sm" type="button" data-dzp="side">Label other side</button>` : "", del);
+    } else if (o.k === "stairs") {
+      parts.push(`<b>Stairs</b> <label class="dz-f">Width <input type="text" data-dzp="sw" value="${esc(dzFmt(o.w || 3.5))}" size="5"></label><label class="dz-f">Length <input type="text" data-dzp="sl" value="${esc(dzFmt(o.len || 10))}" size="5"></label>`,
+        `<button class="btn sm" type="button" data-dzp="dir">${o.dir === "dn" ? "Going down: make Up" : "Going up: make Down"}</button><button class="btn sm" type="button" data-dzp="rot">Turn ↻</button>`, del);
+    } else if (o.k === "label") {
+      parts.push(`<b>Room</b> <input type="text" data-dzp="name" value="${esc(o.name || "")}" list="dzRoomList" size="14">`, del);
+    } else if (o.k === "text") parts.push(`<b>Note</b> <input type="text" data-dzp="s" value="${esc(o.s || "")}" size="22">`, del);
+    else if (o.k === "porch") parts.push(`<b>Porch</b> <input type="text" data-dzp="pname" value="${esc(o.name || "Porch")}" size="12" title="Call it a porch, deck or patio">`, del);
+    else parts.push(`<b>${o.k === "dim" ? "Dimension " + dzFmt(dist(o.a, o.b) * f) : "Column"}</b>`, del);
+    return parts.join(" ");
+  }
+  let h = esc(d ? d[2] : "");
+  if (DZ.t === "wall") {
+    h = DZ.chain ? `Click the next corner. Or type a length and press Enter.` : esc(d[2]);
+    h += ` <label class="dz-f">Length <input type="text" id="dzLen" placeholder="12' 6&quot;" size="7" value="${esc(DZ.lenTxt)}"></label>`;
+    h += ` <select id="dzTh" title="How thick the wall is">${[[6, `Outside wall 6"`], [4.5, `Inside wall 4½"`]].map(([v, l]) => `<option value="${v}"${DZ.th === v ? " selected" : ""}>${l}</option>`).join("")}</select>`;
+    if (DZ.chain) h += ` <button class="btn sm" type="button" id="dzEnd">Stop this wall</button>`;
+  }
+  if (DZ.t === "select") h = `Click a wall, door, window or room name to change it. Drag it to move it. Drag a wall end to stretch it.`;
+  return h + house;
+}
+function designHint() {
+  const t = $("toolHintText"), p = pages[current]; if (!p) return;
+  const focus = document.activeElement && document.activeElement.id === "dzLen";
+  t.innerHTML = dzHintHtml(p);
+  $("undoBtn").hidden = !(DZ.t === "wall" && DZ.chain && DZ.chain.length > 1);
+  const len = $("dzLen");
+  if (len) {
+    len.oninput = () => { DZ.lenTxt = len.value; };
+    len.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); dzTypedLen(len.value); } else if (e.key === "Escape") { e.preventDefault(); len.blur(); dzStopChain(); } e.stopPropagation(); };
+    if (focus) { len.focus(); len.setSelectionRange(len.value.length, len.value.length); }
+  }
+  if ($("dzTh")) $("dzTh").onchange = e => { DZ.th = +e.target.value; drawOverlay(); };
+  if ($("dzEnd")) $("dzEnd").onclick = dzStopChain;
+  t.querySelectorAll("[data-dzp]").forEach(el => {
+    const ev = el.tagName === "BUTTON" ? "click" : el.tagName === "SELECT" ? "change" : "change";
+    el.addEventListener(ev, () => dzProp(el.dataset.dzp, el.value));
+    if (el.tagName === "INPUT") el.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); el.blur(); } });
+  });
+}
+function dzProp(key, val) {
+  const p = pages[current], s = DZ.sel; if (!p || !s) return;
+  const o = s.o, f = dzF(p);
+  remember();
+  if (key === "del") return dzDelete();
+  if (s.kind === "wall") {
+    if (key === "th") o.th = +val;
+    if (key === "len") { const ft = dzParse(val); if (!(ft > 0)) { toast(`Type a length like 12 or 12' 6".`); return updateHint(); }
+      const L = dzLen(o), nb = [o.a[0] + (o.b[0] - o.a[0]) / L * dzPx(p, ft), o.a[1] + (o.b[1] - o.a[1]) / L * dzPx(p, ft)];
+      dzMoveEnd(p, o, "b", nb); }
+  } else {
+    if (key === "w") { const ft = typeof val === "string" && /['"\s]/.test(val) ? dzParse(val) : +val; if (ft > 0) o.w = ft; }
+    if (key === "hand") o.hand = -(o.hand || 1);
+    if (key === "side") o.side = -(o.side || 1);
+    if (key === "sw") { const v = dzParse(val); if (v > 0) o.w = v; }
+    if (key === "sl") { const v = dzParse(val); if (v > 0) o.len = v; }
+    if (key === "dir") o.dir = o.dir === "dn" ? "up" : "dn";
+    if (key === "rot") o.ang = ((o.ang || 0) + 90) % 360;
+    if (key === "name") o.name = String(val).trim();
+    if (key === "s") o.s = String(val).trim();
+    if (key === "pname") o.name = String(val).trim() || "Porch";
+  }
+  dzSave(p); updateHint();
+}
+function dzDelete() {
+  const p = pages[current], s = DZ.sel; if (!p || !s) return;
+  const D = dzD(p);
+  if (s.kind === "wall") { D.walls = D.walls.filter(w => w !== s.o); const gone = D.items.filter(it => it.wall === s.o.id).length; D.items = D.items.filter(it => it.wall !== s.o.id); if (gone) toast(`Wall deleted, with the ${gone} door${gone === 1 ? "" : "s"} or window${gone === 1 ? "" : "s"} in it. Undo brings it back.`); }
+  else D.items = D.items.filter(it => it !== s.o);
+  DZ.sel = null; dzSave(p); updateHint();
+}
+// moving a wall end drags along every other wall end at the same corner, so rooms stay closed
+function dzMoveEnd(p, w, end, to, from) {
+  const was = from || [...w[end]];
+  dzD(p).walls.forEach(o => { if (o === w) return; ["a", "b"].forEach(e => { if (dist(o[e], was) < 1.5) o[e] = [...to]; }); });
+  w[end] = [...to];
+}
+function dzStopChain() { DZ.chain = null; DZ.lenTxt = ""; updateHint(); drawOverlay(); }
+function dzAddWall(p, a, b) {
+  if (dist(a, b) < dzPx(p, .25)) return false;
+  remember(); dzD(p).walls.push(dzNewWall(a, b, DZ.th, DZ.th >= 6)); dzSave(p); return true;
+}
+function dzTypedLen(v) {
+  const p = pages[current], ft = dzParse(v);
+  if (!(ft > 0)) return toast(`Type a length like 12 or 12' 6", then press Enter.`);
+  if (!DZ.chain) return toast("Click where the wall starts first, then type its length.");
+  const a = DZ.chain[DZ.chain.length - 1], h = DZ.hov || [a[0] + 1, a[1]];
+  let ang = Math.atan2(h[1] - a[1], h[0] - a[0]); const st = Math.PI / 4; ang = Math.round(ang / st) * st; // typed walls go straight, the way the mouse points
+  const b = [a[0] + Math.cos(ang) * dzPx(p, ft), a[1] + Math.sin(ang) * dzPx(p, ft)];
+  if (dzAddWall(p, a, b)) { DZ.chain.push(b); DZ.lenTxt = ""; updateHint(); drawOverlay(); }
+}
+let dzNoClick = false;
+function dzPoint(e) { return imgPoint(e); }
+function designMove(e) {
+  const p = pages[current]; if (!p) return;
+  const q = dzPoint(e); DZ.how = ""; DZ.hovWall = null;
+  if (DZ.drag) return dzDragMove(e, p, q);
+  if (DZ.t === "wall") { const s = dzSnap(p, q, DZ.chain && DZ.chain[DZ.chain.length - 1], e.altKey); DZ.hov = s.q; DZ.how = s.how; }
+  else if (DZ.t === "dim") { const s = dzSnap(p, q, DZ.dimA, e.altKey); DZ.hov = s.q; DZ.how = s.how; }
+  else if (DZ.t === "room" || DZ.t === "porch") { const s = dzSnap(p, q, null, e.altKey); DZ.hov = s.q; DZ.how = s.how; if (DZ.box) DZ.box.b = s.q; }
+  else if (DZ_OPEN[DZ.t]) { DZ.hov = q; DZ.hovWall = dzNearWall(p, q, dzPx(p, 2)); }
+  else if (DZ.t === "select") { DZ.hov = q; if (e.pointerType === "mouse") { const hit = dzHit(p, q); $("sheet").style.cursor = hit ? "move" : ""; } }
+  else { const s = dzSnap(p, q, null, e.altKey); DZ.hov = s.q; DZ.how = s.how; }
+  drawOverlay();
+}
+function designDown(e) {
+  const p = pages[current]; if (!p || e.button !== 0 || spaceDown || panMode) return;
+  const q = dzPoint(e);
+  if (DZ.t === "room" || DZ.t === "porch") {
+    const s = dzSnap(p, q, null, e.altKey);
+    if (DZ.box && DZ.box.click) return; // second corner of a click-click box comes on the click
+    DZ.box = { a: s.q, b: null, cx: e.clientX, cy: e.clientY, id: e.pointerId };
+    try { $("overlay").setPointerCapture(e.pointerId); } catch (_) {}
+    return;
+  }
+  if (DZ.t !== "select") return;
+  const s = DZ.sel;
+  // grabbing an end of the picked wall stretches it
+  if (s && s.kind === "wall") for (const end of ["a", "b"]) if (dist(s.o[end], q) < 10 / k) { DZ.drag = { kind: "end", w: s.o, end, from: [...s.o[end]], start: q, cx: e.clientX, cy: e.clientY, on: false, id: e.pointerId }; return; }
+  if (s && s.o.k === "dim") for (const end of ["a", "b"]) if (dist(s.o[end], q) < 10 / k) { DZ.drag = { kind: "dimend", o: s.o, end, start: q, cx: e.clientX, cy: e.clientY, on: false, id: e.pointerId }; return; }
+  const hit = dzHit(p, q);
+  if (!hit) return;
+  const o = hit.o, keep = hit.kind === "wall" ? { a: [...o.a], b: [...o.b] } : o.a ? { a: [...o.a], b: [...o.b] } : { x: o.x, y: o.y, t: o.t, wall: o.wall };
+  const joined = hit.kind === "wall" ? dzD(p).walls.filter(w => w !== o).flatMap(w => ["a", "b"].filter(e2 => dist(w[e2], o.a) < 1.5 || dist(w[e2], o.b) < 1.5).map(e2 => [w, e2, [...w[e2]]])) : [];
+  DZ.drag = { kind: hit.kind, o, keep, joined, start: q, cx: e.clientX, cy: e.clientY, on: false, id: e.pointerId };
+}
+function dzDragMove(e, p, q) {
+  const g = DZ.drag;
+  if (!g.on) { if (Math.hypot(e.clientX - g.cx, e.clientY - g.cy) < 6) return; g.on = true; remember(); try { $("overlay").setPointerCapture(g.id); } catch (_) {} if (g.o) DZ.sel = { kind: g.kind, o: g.o }; }
+  const grid = v => e.altKey ? v : Math.round(v / dzPx(p, .5)) * dzPx(p, .5);
+  const dx = grid(q[0] - g.start[0]), dy = grid(q[1] - g.start[1]);
+  if (g.kind === "end") { const other = g.end === "a" ? g.w.b : g.w.a, s = dzSnap(p, q, other, e.altKey, g.w); const cur = [...g.w[g.end]]; dzMoveEnd(p, g.w, g.end, s.q, cur); DZ.how = s.how; DZ.hov = s.q; }
+  else if (g.kind === "dimend") { const s = dzSnap(p, q, g.end === "a" ? g.o.b : g.o.a, e.altKey); g.o[g.end] = s.q; }
+  else if (g.kind === "wall") {
+    g.o.a = [g.keep.a[0] + dx, g.keep.a[1] + dy]; g.o.b = [g.keep.b[0] + dx, g.keep.b[1] + dy];
+    g.joined.forEach(([w, e2, at]) => { w[e2] = [at[0] + dx, at[1] + dy]; });
+  } else {
+    const o = g.o;
+    if (DZ_OPEN[o.k]) { const nw = dzNearWall(p, q, dzPx(p, 3)); if (nw) { o.wall = nw.w.id; o.t = nw.t; } }
+    else if (o.a) { o.a = [g.keep.a[0] + dx, g.keep.a[1] + dy]; o.b = [g.keep.b[0] + dx, g.keep.b[1] + dy]; }
+    else { o.x = g.keep.x + dx; o.y = g.keep.y + dy; }
+  }
+  drawOverlay();
+}
+function designUp(e) {
+  const p = pages[current]; if (!p) return;
+  if (DZ.drag) {
+    const g = DZ.drag; DZ.drag = null;
+    if (g.on) { dzNoClick = true; dzSave(p); updateHint(); }
+    return;
+  }
+  if (DZ.box && !DZ.box.click && (DZ.t === "room" || DZ.t === "porch")) {
+    const moved = Math.hypot(e.clientX - DZ.box.cx, e.clientY - DZ.box.cy) > 8;
+    if (!moved) { DZ.box.click = true; drawOverlay(); updateHint(); return; } // click-click works too (easier on a phone)
+    dzNoClick = true; dzFinishBox(p, DZ.box.a, DZ.box.b || DZ.box.a);
+  }
+}
+function dzFinishBox(p, a, b) {
+  const t = DZ.t; DZ.box = null;
+  const w = Math.abs(a[0] - b[0]) * dzF(p), h = Math.abs(a[1] - b[1]) * dzF(p);
+  if (w < 2 || h < 2) { drawOverlay(); return toast("That's smaller than 2 feet. Drag a bigger box."); }
+  remember();
+  const x0 = Math.min(a[0], b[0]), y0 = Math.min(a[1], b[1]), x1 = Math.max(a[0], b[0]), y1 = Math.max(a[1], b[1]), D = dzD(p);
+  if (t === "porch") { const it = { id: uid(), k: "porch", a: [x0, y0], b: [x1, y1], name: "Porch" }; D.items.push(it); DZ.sel = null; dzSave(p); toast(`Porch ${dzFmt(w)} × ${dzFmt(h)} added. Pick it with Pick / move to call it a deck or patio.`); return; }
+  const first = !D.walls.length, th = first ? 6 : 4.5;
+  [[[x0, y0], [x1, y0]], [[x1, y0], [x1, y1]], [[x1, y1], [x0, y1]], [[x0, y1], [x0, y0]]].forEach(([s, e]) => dzFreeParts(p, s, e).forEach(([m, n]) => D.walls.push(dzNewWall(m, n, th, first))));
+  const lab = { id: uid(), k: "label", x: (x0 + x1) / 2, y: (y0 + y1) / 2, name: dzGuessRoom(w, h, D), box: [x0, y0, x1, y1] };
+  D.items.push(lab);
+  dzSave(p);
+  DZ.t = "select"; DZ.sel = { kind: "item", o: lab }; dzBar(); updateHint();
+  setTimeout(() => { const i = document.querySelector('#toolHintText [data-dzp="name"]'); if (i) { i.focus(); i.select(); } }, 30);
+}
+function dzGuessRoom(w, h, D) {
+  const a = w * h, n = D.items.filter(it => it.k === "label" && /^Bedroom/i.test(it.name || "")).length;
+  return a < 30 ? "Closet" : a < 70 ? "Bath" : a < 170 ? `Bedroom ${n + 1}` : "Living room";
+}
+function designClick(e) {
+  const p = pages[current]; if (!p) return;
+  if (dzNoClick) { dzNoClick = false; return; }
+  const q = dzPoint(e), t = DZ.t;
+  if (t === "select") { const hit = dzHit(p, q); DZ.sel = hit; updateHint(); drawOverlay(); return; }
+  if (t === "wall") {
+    if (e.detail > 1) return;
+    const s = dzSnap(p, q, DZ.chain && DZ.chain[DZ.chain.length - 1], e.altKey);
+    if (!DZ.chain) { DZ.chain = [s.q]; updateHint(); drawOverlay(); return; }
+    const a = DZ.chain[DZ.chain.length - 1];
+    if (dist(a, s.q) < 4 / k) return;
+    if (dzAddWall(p, a, s.q)) {
+      // closing the shape on the first corner (or landing on another wall) ends this wall
+      if (dist(s.q, DZ.chain[0]) < 1.5 || s.how === "wall") { DZ.chain = null; toast("Walls joined. Click to start another wall."); }
+      else DZ.chain.push(s.q);
+      DZ.lenTxt = ""; updateHint(); drawOverlay();
+    }
+    return;
+  }
+  if ((t === "room" || t === "porch") && DZ.box && DZ.box.click) { const s = dzSnap(p, q, null, e.altKey); dzFinishBox(p, DZ.box.a, s.q); return; }
+  if (DZ_OPEN[t]) {
+    const nw = dzNearWall(p, q, dzPx(p, 2));
+    if (!nw) return toast(`Click right on a wall to put the ${DZ_OPEN_NAME[t].toLowerCase()} in it.`);
+    if (dzLen(nw.w) * dzF(p) < DZ_OPEN[t] * .8) return toast(`That wall is shorter than a ${dzFmt(DZ_OPEN[t])} ${DZ_OPEN_NAME[t].toLowerCase()}. Pick it after to make it narrower, or use a longer wall.`);
+    remember();
+    const it = { id: uid(), k: t, wall: nw.w.id, t: nw.t, w: DZ_OPEN[t], side: nw.side, hand: 1 };
+    dzD(p).items.push(it); dzSave(p); return;
+  }
+  if (t === "dim") {
+    const s = dzSnap(p, q, DZ.dimA, e.altKey);
+    if (!DZ.dimA) { DZ.dimA = s.q; drawOverlay(); return; }
+    if (dist(DZ.dimA, s.q) < 4 / k) return;
+    remember(); dzD(p).items.push({ id: uid(), k: "dim", a: DZ.dimA, b: s.q }); DZ.dimA = null; dzSave(p); return;
+  }
+  const s = dzSnap(p, q, null, e.altKey);
+  if (t === "column") { remember(); dzD(p).items.push({ id: uid(), k: "column", x: s.q[0], y: s.q[1] }); dzSave(p); return; }
+  if (t === "stairs") { remember(); const it = { id: uid(), k: "stairs", x: s.q[0], y: s.q[1], w: 3.5, len: 10, ang: 0, dir: "up" }; dzD(p).items.push(it); dzSave(p); DZ.t = "select"; DZ.sel = { kind: "item", o: it }; dzBar(); updateHint(); return; }
+  if (t === "label" || t === "text") {
+    remember();
+    const it = t === "label" ? { id: uid(), k: "label", x: q[0], y: q[1], name: "Room" } : { id: uid(), k: "text", x: q[0], y: q[1], s: "Note" };
+    dzD(p).items.push(it); dzSave(p);
+    DZ.t = "select"; DZ.sel = { kind: "item", o: it }; dzBar(); updateHint();
+    setTimeout(() => { const i = document.querySelector(`#toolHintText [data-dzp="${t === "label" ? "name" : "s"}"]`); if (i) { i.focus(); i.select(); } }, 30);
+  }
+}
+function designDbl(e) { if (DZ.t === "wall" && DZ.chain) dzStopChain(); }
+function designKey(e) {
+  if (!dzOn() || !pages[current]) return false;
+  const typing = !!e.target.closest("input, select, textarea");
+  if (typing || e.ctrlKey || e.metaKey || !$("ctxMenu").hidden) return false;
+  if (document.querySelector(".modal:not([hidden])")) return false;
+  if (e.key === "Escape") {
+    if (DZ.chain || DZ.box || DZ.dimA) { DZ.chain = null; DZ.box = null; DZ.dimA = null; DZ.lenTxt = ""; updateHint(); drawOverlay(); return true; }
+    if (DZ.sel) { DZ.sel = null; updateHint(); drawOverlay(); return true; }
+    if (DZ.t !== "select") { dzSetTool("select"); return true; }
+    return false; // Esc with nothing going on closes the design tools
+  }
+  if ((e.key === "Delete" || e.key === "Backspace") && DZ.sel) { e.preventDefault(); dzDelete(); return true; }
+  if (e.key === "Backspace" && DZ.t === "wall" && DZ.chain) { e.preventDefault(); undo(); return true; }
+  if (e.key === "Enter" && DZ.t === "wall" && DZ.chain) { e.preventDefault(); if (DZ.lenTxt) dzTypedLen(DZ.lenTxt); else dzStopChain(); return true; }
+  if (DZ.t === "wall" && DZ.chain && /^[0-9.'"]$/.test(e.key)) { const l = $("dzLen"); if (l) { e.preventDefault(); l.focus(); l.value += e.key; DZ.lenTxt = l.value; } return true; }
+  if ((e.key === "r" || e.key === "R") && DZ.sel && DZ.sel.o.k === "stairs") { dzProp("rot"); return true; }
+  const keys = { w: "wall", d: "door", n: "window", s: "select", v: "select" };
+  if (keys[e.key.toLowerCase()] && !e.altKey) { dzSetTool(keys[e.key.toLowerCase()]); return true; }
+  return false;
+}
+document.addEventListener("keydown", e => { if (designKey(e)) { e.stopImmediatePropagation(); } }, true);
+$("overlay").addEventListener("pointerdown", e => { if (dzOn()) designDown(e); });
+$("overlay").addEventListener("pointerup", e => { if (dzOn()) designUp(e); });
+$("overlay").addEventListener("pointercancel", () => { if (DZ.drag && DZ.drag.on) undo(); DZ.drag = null; DZ.box = null; });
+
+/* ---- 🏠 Draw a house: a new blank sheet with the house's outside walls ---- */
+async function dzNewSheet(opt) {
+  if (fieldMode || !can("edit")) return toast("Only the office can start a drawing.");
+  if (loading) return toast("Still adding plans. Wait for those to finish.");
+  if (pages.filter(x => !x.example).length >= MAX_PAGES) return toast(`This job already has ${MAX_PAGES} sheets, the limit.`);
+  const W = opt.w, L = opt.l, from = opt.from;
+  const span = from ? null : [Math.max(80, W + 50), Math.max(60, L + 50)];
+  let pw, ph;
+  if (from) { const bmp = await createImageBitmap(from.blob); pw = bmp.width; ph = bmp.height; bmp.close && bmp.close(); }
+  else { const sc = Math.min(DZ_PXFT, 5600 / Math.max(span[0], span[1])); pw = Math.round(span[0] * sc); ph = Math.round(span[1] * sc); }
+  const pxft = from ? 1 / from.ftPerPx : Math.min(DZ_PXFT, 5600 / Math.max(span[0], span[1]));
+  busy("Making the drawing…", .3);
+  if (pages.some(p => p.example)) { pages.forEach(p => { URL.revokeObjectURL(p.url); p.thumbUrl && URL.revokeObjectURL(p.thumbUrl); }); pages = []; current = 0; }
+  await ensureJob(opt.job || "House drawing");
+  let blob = from ? from.blob : null, thumb = null;
+  if (!blob) {
+    const c = document.createElement("canvas"); c.width = pw; c.height = ph;
+    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, pw, ph);
+    x.fillStyle = "#868e96"; x.font = `${Math.round(pxft * .9)}px Arial, sans-serif`; x.textBaseline = "bottom";
+    x.fillText(`${opt.name} · Scale 1/4" = 1'-0" · AJ Electrical`, pxft * 2, ph - pxft * 1.5);
+    [blob, thumb] = await encodeSheet(c);
+  }
+  pushPage(blob, opt.name, from ? from.pxPerInch : pxft * 4, thumb || null);
+  const p = pages[pages.length - 1];
+  p.ftPerPx = 1 / pxft; p.scaleLabel = from ? from.scaleLabel : `1/4" = 1'-0"`;
+  p.design = { v: 1, walls: [], items: [] };
+  if (from && from.design) { // another floor: the same outside walls (and the stairs), nothing else
+    from.design.walls.filter(w => w.out).forEach(w => p.design.walls.push({ ...w, id: uid(), a: [...w.a], b: [...w.b] }));
+    from.design.items.filter(it => it.k === "stairs").forEach(it => p.design.items.push({ ...it, id: uid(), dir: it.dir === "dn" ? "up" : "dn" }));
+  } else if (W > 0 && L > 0) {
+    const x0 = Math.round((pw - W * pxft) / 2), y0 = Math.round((ph - L * pxft) / 2), x1 = x0 + W * pxft, y1 = y0 + L * pxft;
+    [[[x0, y0], [x1, y0]], [[x1, y0], [x1, y1]], [[x1, y1], [x0, y1]], [[x0, y1], [x0, y0]]].forEach(([a, b]) => p.design.walls.push(dzNewWall(a, b, 6, true)));
+  }
+  savePage(p, pages.length - 1); saveOrder(); touchJob();
+  busy(null, null);
+  if (pages[current] === p) $("nameInput").value = p.name; // so go() doesn't put the old sheet's name on the drawing
+  go(pages.length - 1);
+  setTimeout(() => { designStart(W > 0 || from ? "room" : "wall"); dzThumb(p); }, 60);
+  toast(from ? `${opt.name} added with the same outside walls. Draw its rooms.` : W > 0 ? `House ${dzFmt(W)} × ${dzFmt(L)} drawn. Now drag boxes for the rooms.` : "Blank sheet ready. Click to draw the outside walls.");
+}
+function dzOpenNew() {
+  if (fieldMode || !can("edit")) return toast("Only the office can start a drawing.");
+  $("dzNewName").value = pages.some(p => p.design && !p.example) ? `Floor ${pages.filter(p => p.design).length + 1}` : "Main floor";
+  $("dzNewJobRow").hidden = !!job; $("dzNewJob").value = "";
+  $("dzNewModal").hidden = false; setTimeout(() => (job ? $("dzNewW") : $("dzNewJob")).focus(), 30);
+}
+function dzAddFloor() {
+  const p = pages[current]; if (!p || !p.design) return;
+  const n = pages.filter(x => x.design).length + 1;
+  dzNewSheet({ name: n === 2 ? "Upstairs" : `Floor ${n}`, from: p });
+}
+/* ---- wiring it into the page ---- */
+(function dzWire() {
+  const css = document.createElement("style");
+  css.textContent = `
+#dzBar { position: absolute; left: 10px; top: 10px; z-index: 6; display: flex; flex-direction: column; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px; box-shadow: 0 4px 14px rgb(0 0 0 / .14); max-height: calc(100% - 90px); overflow-y: auto; width: 148px; }
+#dzBar h3 { margin: 0 0 2px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; opacity: .7; }
+#dzBar .btn { justify-content: flex-start; height: 30px; font-size: 14px; padding: 0 8px; gap: 6px; }
+#dzBar .btn svg { width: 16px; height: 16px; flex: none; }
+#dzBar .btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+#dzBar hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100%; }
+.dz-f { display: inline-flex; align-items: center; gap: 4px; }
+.toolhint input[type=text], .toolhint select { height: 28px; font-size: 14px; }
+.dz-house { opacity: .75; font-size: 13px; }
+html.role-field .dz-office { display: none !important; }
+.sheet.dz-mode svg * { pointer-events: none; }
+@media (max-width: 760px) { #dzBar { flex-direction: row; flex-wrap: wrap; width: auto; right: 10px; max-height: 40%; } #dzBar h3, #dzBar hr { display: none; } #dzBar { padding: 6px; gap: 3px; } #dzBar .btn { height: 26px; font-size: 12px; padding: 0 7px; } #dzBar .btn svg { display: none; } }
+`;
+  document.head.appendChild(css);
+  const I = { // small pictures for the design bar
+    select: '<path d="M3 2l9 5-4 1.2L6.5 13z"/>', wall: '<path d="M2 12h12M2 12V4" stroke-width="3"/>', room: '<rect x="2.5" y="3" width="11" height="10" stroke-width="2.2"/>',
+    door: '<path d="M3 13h3M3 13V4"/><path d="M3 4a9 9 0 0 1 9 9" stroke-dasharray="2 1.5"/>', slider: '<path d="M2 7h7M7 10h7"/>', garage: '<path d="M1.5 9h13" stroke-dasharray="3 2"/><path d="M1.5 6v6M14.5 6v6"/>',
+    window: '<path d="M2 6h12M2 8h12M2 10h12M2 6v4M14 6v4"/>', opening: '<path d="M2 8h3M11 8h3M5 5v6M11 5v6"/>', stairs: '<rect x="4" y="1.5" width="8" height="13"/><path d="M4 5h8M4 8h8M4 11h8"/>',
+    porch: '<rect x="2" y="4" width="12" height="8" stroke-dasharray="2.5 1.5"/><rect x="1.5" y="11.5" width="1.5" height="1.5" fill="currentColor"/><rect x="13" y="11.5" width="1.5" height="1.5" fill="currentColor"/>',
+    column: '<rect x="5.5" y="5.5" width="5" height="5" fill="currentColor"/>', dim: '<path d="M2 9h12M2 6v6M14 6v6"/>', label: '<path d="M3 4h10M8 4v9"/>', text: '<path d="M3 3h10v7H7l-3 3v-3H3z"/>'
+  };
+  const bar = document.createElement("div"); bar.id = "dzBar"; bar.hidden = true; bar.className = "dz-office";
+  bar.innerHTML = `<h3>Draw the house</h3>` + DZ_TOOLS.map(([id, nm, tip], i) => (i === 1 || i === 3 || i === 8 || i === 11 ? "<hr>" : "") +
+    `<button class="btn" type="button" data-dz="${id}" title="${esc(tip)}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">${I[id] || ""}</svg>${esc(nm)}</button>`).join("") +
+    `<hr><button class="btn" type="button" id="dzFloorBtn" title="Another floor of this house: a new sheet with the same outside walls and the stairs">+ Add a floor</button>`;
+  $("toolHint").before(bar);
+  bar.addEventListener("click", e => { const b = e.target.closest("[data-dz]"); if (b) dzSetTool(b.dataset.dz); });
+  $("dzFloorBtn").onclick = dzAddFloor;
+  const dl = document.createElement("datalist"); dl.id = "dzRoomList"; dl.innerHTML = DZ_ROOMS.map(r => `<option value="${esc(r)}">`).join(""); document.body.appendChild(dl);
+  // top bar: next to Upload plans
+  const nb = document.createElement("button"); nb.className = "btn dz-office"; nb.id = "dzNewBtn"; nb.type = "button";
+  nb.title = "No plans? Draw the house from scratch: type its size and the outside walls go in, then draw the rooms, doors and windows";
+  nb.innerHTML = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7.5 8 2.5l6 5M3.5 6.5V13.5h9V6.5"/><path d="M6.5 13.5v-4h3v4"/></svg> Draw a house`;
+  $("uploadBtn").after(nb); nb.onclick = dzOpenNew;
+  // Tools panel: Draw a house
+  const sub = document.createElement("p"); sub.className = "tool-sub dz-office"; sub.textContent = "Draw a house";
+  const tb = document.createElement("button"); tb.className = "btn tool dz-office"; tb.id = "dzToolBtn"; tb.type = "button"; tb.setAttribute("aria-pressed", "false");
+  tb.title = "Walls, rooms, doors, windows, stairs and more, drawn to scale on this sheet (works on a drawn house or on any sheet with a scale)"; tb.textContent = "🏠 Design tools";
+  const tb2 = document.createElement("button"); tb2.className = "btn tool dz-office"; tb2.type = "button"; tb2.textContent = "New house drawing"; tb2.title = nb.title; tb2.onclick = dzOpenNew;
+  $("measureBtn").closest(".tool-grid").prepend(sub, tb2, tb);
+  tb.onclick = () => { if (dzOn()) setTool(null); else designStart(); };
+  // the new drawing box
+  const m = document.createElement("div"); m.className = "modal"; m.id = "dzNewModal"; m.hidden = true; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true");
+  m.innerHTML = `<form class="modal-card" id="dzNewForm" autocomplete="off">
+    <h2>Draw a house</h2>
+    <p class="hint">Type the house's outside size and its four outside walls go in at 1/4" = 1'. Then drag a box for each room, and click on the walls for doors and windows. Leave the size empty to draw the outside walls yourself.</p>
+    <div class="opt" id="dzNewJobRow"><label for="dzNewJob">Job name</label><input type="text" id="dzNewJob" placeholder="e.g. Smith house, 123 Oak St"></div>
+    <div class="opt"><label for="dzNewName">Sheet name</label><input type="text" id="dzNewName" placeholder="Main floor"></div>
+    <div class="opt dz-size"><label for="dzNewW">Width (feet, left to right)</label><input type="text" id="dzNewW" inputmode="decimal" placeholder="e.g. 60"></div>
+    <div class="opt dz-size"><label for="dzNewL">Depth (feet, front to back)</label><input type="text" id="dzNewL" inputmode="decimal" placeholder="e.g. 40"></div>
+    <div class="actions"><span class="spacer"></span><button class="btn" type="button" id="dzNewCancel">Cancel</button><button class="btn primary" type="submit">Make the drawing</button></div>
+  </form>`;
+  document.body.appendChild(m);
+  $("dzNewCancel").onclick = () => { m.hidden = true; };
+  m.addEventListener("keydown", e => { if (e.key === "Escape") m.hidden = true; });
+  $("dzNewForm").onsubmit = e => {
+    e.preventDefault();
+    const w = dzParse($("dzNewW").value), l = dzParse($("dzNewL").value), any = $("dzNewW").value.trim() || $("dzNewL").value.trim();
+    if (any && !(w >= 8 && l >= 8 && w <= 300 && l <= 300)) return toast("Type the width and depth in feet, each between 8 and 300. Or leave both empty.");
+    m.hidden = true;
+    dzNewSheet({ name: $("dzNewName").value.trim() || "Main floor", w: any ? w : 0, l: any ? l : 0, job: $("dzNewJob").value.trim() || "House drawing" });
+  };
+  $("startDraw").onclick = () => { $("startModal").hidden = true; dzOpenNew(); };
+})();
+
+// after any tool change: show or hide the design bar; finishing a drawing redraws the sheet's thumbnail
+let dzWas = false;
+function dzAfterTool() {
+  const on = dzOn();
+  $("sheet").classList.toggle("dz-mode", on);
+  if ($("dzToolBtn")) $("dzToolBtn").setAttribute("aria-pressed", on ? "true" : "false");
+  if (!on) { DZ.sel = null; DZ.chain = null; DZ.box = null; DZ.dimA = null; DZ.drag = null; DZ.hov = null; }
+  if (dzWas && !on) { const p = pages[current]; if (p && p.design) dzThumb(p); }
+  dzWas = on; dzBar();
+}
 </script>
 </body></html>
